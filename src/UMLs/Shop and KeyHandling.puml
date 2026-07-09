@@ -1,0 +1,131 @@
+@startuml
+
+!theme plain
+top to bottom direction
+skinparam linetype ortho
+
+' ===== INPUT SYSTEM =====
+interface InputSource {
+  + pollInputs(): List<Command>
+}
+
+class KeyboardInputSource implements InputSource {
+  + pollInputs(): List<Command>
+}
+
+interface Command {
+  + execute(Controllable): void
+}
+
+class MoveCommand implements Command {
+  - direction: Vector2
+  - target: Controllable
+  + execute(Controllable): void
+}
+
+class FireCommand implements Command {
+  - target: Controllable
+  + execute(Controllable): void
+}
+
+InputSource --> Command
+Command --> Controllable
+
+
+' ===== CONTROL SYSTEM =====
+interface Controllable {
+  + move(Vector2): void
+  + fire(): void
+}
+
+class Player implements Controllable, Upgradeable, ResourceHolder {
+  + move(Vector2): void
+  + fire(): void
+  + fire(): void
+  + applyUpgrade(UpgradeEffect): void
+  + hasUpgrade(String): boolean
+  + getResources(): int
+  + spendResources(int): boolean
+}
+
+
+' ===== UPGRADE SYSTEM =====
+interface Upgradeable {
+  + applyUpgrade(UpgradeEffect): void
+  + hasUpgrade(String): boolean
+}
+
+interface UpgradeEffect {
+  + apply(Player): void
+  + getCost(): int
+  + getName(): String
+  + getId(): String
+}
+
+class DamageBoost implements UpgradeEffect {
+  + apply(Player): void
+  + getCost(): int
+  + getName(): String
+  + getId(): String
+}
+
+class SpeedBoost implements UpgradeEffect {
+  + apply(Player): void
+  + getCost(): int
+  + getName(): String
+  + getId(): String
+}
+
+Upgradeable --> UpgradeEffect
+UpgradeEffect --> Player
+
+
+' ===== RESOURCE SYSTEM =====
+interface ResourceHolder {
+  + getResources(): int
+  + spendResources(int): boolean
+}
+
+
+' ===== UPGRADE SERVICE =====
+class UpgradeService {
+  + purchase(Player, UpgradeEffect): boolean
+}
+
+UpgradeService --> Player
+UpgradeService --> UpgradeEffect
+
+
+' ===== UPGRADE CATALOG =====
+class UpgradeCatalog {
+  + getAvailableUpgrades(): List<UpgradeEffect>
+}
+
+UpgradeCatalog --> UpgradeEffect
+
+class Panel implements UIComponent {
+  + addComponent(UIComponent): void
+}
+
+interface Menu {
+  already present
+}
+
+class UpgradeMenu implements Menu {
+  - rootPanel: Panel
+  - player: Player
+  - upgradeService: UpgradeService
+  - catalog: UpgradeCatalog
+  + renderComponents(): boolean
+  + buildUI(): void
+}
+
+' ===== UI RELATIONS =====
+UpgradeMenu *-- Panel : root
+
+' ===== LOGIC RELATIONS =====
+UpgradeMenu --> UpgradeService
+UpgradeMenu --> UpgradeCatalog
+UpgradeMenu --> Player
+
+@enduml

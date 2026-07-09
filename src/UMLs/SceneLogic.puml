@@ -1,0 +1,162 @@
+@startuml
+
+skinparam classAttributeIconSize 0
+
+class SceneManager {
+    -currentScene : Scene
+    -sceneLoader : SceneLoader
+    +loadScene(id : int)
+    +switchScene(scene : Scene)
+    +getCurrentScene() : Scene
+}
+
+interface Repository {
+    +saveScene(scene : Scene)
+    +loadScene(id : int) : Scene
+    +loadMap(id : int) : Map
+    +loadEntities(sceneId : int) : List<Entity>
+}
+
+class SQLiteRepository implements Repository {
+    -dbHandler : DataBaseHandler
+}
+
+class DataBaseHandler {
+    +connect()
+    +executeQuery(query : String)
+    +close()
+}
+
+SQLiteRepository --> DataBaseHandler
+
+class SceneLoader {
+    -repository : Repository
+    -mapLoader : MapLoader
+    -entityFactory : EntityFactory
+    +load(id : int) : Scene
+}
+
+class MapLoader {
+    -repository : Repository
+    +load(id : int) : Map
+}
+
+SceneLoader --> Repository
+SceneLoader --> MapLoader
+SceneLoader --> EntityFactory
+MapLoader --> Repository
+SceneManager --> SceneLoader
+
+class Scene {
+    -map : Map
+    -entities : List<Entity>
+    +addEntity(e : Entity)
+    +getEntities() : List<Entity>
+}
+
+class Map {
+    -tiles : List<Tile>
+}
+
+interface Tile {
+    +update(scene : Scene)
+}
+
+class EnemySpawnerTile {
+    -enemyFactory : EnemyFactory
+    -type : EnemyType
+    +update(scene : Scene)
+}
+
+EnemySpawnerTile ..|> Tile
+EnemySpawnerTile --> EnemyFactory
+
+abstract class Entity {
+    -position : Vector2
+    -flyweight : EntityFlyweight
+    +update()
+    +render()
+}
+
+interface Enemy {
+    +attack()
+}
+
+interface SpaceShip {
+    +move()
+    +shoot()
+}
+
+class Player
+class Asteroid
+class RogueShip
+class TankShip
+
+Player --|> Entity
+Asteroid --|> Entity
+RogueShip --|> Entity
+TankShip --|> Entity
+
+Player ..|> SpaceShip
+RogueShip ..|> SpaceShip
+TankShip ..|> SpaceShip
+
+Asteroid ..|> Enemy
+RogueShip ..|> Enemy
+TankShip ..|> Enemy
+
+interface EntityFlyweight {
+    +render(position : Vector2)
+}
+
+class ConcreteFlyweight {
+    -sprite : Sprite
+    -stats : EntityStats
+}
+
+ConcreteFlyweight ..|> EntityFlyweight
+
+class EntityFlyweightFactory {
+    -pool : Map<EntityType, EntityFlyweight>
+    +get(type : EntityType) : EntityFlyweight
+}
+
+EntityFlyweightFactory --> EntityFlyweight
+Entity --> EntityFlyweight
+
+class EntityFactory {
+    -flyweightFactory : EntityFlyweightFactory
+    +create(type : EntityType, position : Vector2) : Entity
+}
+
+EntityFactory --> EntityFlyweightFactory
+EntityFactory --> Entity
+
+interface EnemyFactory {
+    +createEnemy(type : EnemyType, position : Vector2) : Enemy
+}
+
+class DefaultEnemyFactory implements EnemyFactory {
+    -entityFactory : EntityFactory
+}
+
+DefaultEnemyFactory --> EntityFactory
+
+enum EnemyType {
+    ASTEROID
+    ROGUE_SHIP
+    TANK_SHIP
+}
+
+enum EntityType {
+    PLAYER
+    ASTEROID
+    ROGUE_SHIP
+    TANK_SHIP
+}
+
+Scene --> Map
+Scene --> Entity
+Map --> Tile
+
+@enduml

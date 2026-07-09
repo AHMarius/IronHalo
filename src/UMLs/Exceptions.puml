@@ -1,0 +1,612 @@
+@startuml
+left to right direction
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam nodesep 0
+skinparam ranksep 4
+skinparam defaultFontSize 7
+skinparam classFontSize 7
+skinparam packageFontSize 7
+skinparam minClassWidth 0
+skinparam padding 1
+scale 0.8
+skinparam roundcorner 0
+hide empty members
+hide circle
+' ================= BASE =================
+package "exceptions" {
+    abstract class GameException {
+        +GameException(msg: String)
+        +GameException(msg: String, cause: Throwable)
+    }
+}
+
+' ================= RESOURCE =================
+package "exceptions.resource" {
+    class ResourceException {
+        +ResourceException(msg: String)
+        +ResourceException(msg: String, cause: Throwable)
+    }
+    class ResourceNotFoundException {
+        -path: String
+        +ResourceNotFoundException(path: String)
+        +getPath(): String
+    }
+    class TextureLoadException {
+        -path: String
+        +TextureLoadException(path: String)
+    }
+}
+
+ResourceException     <|-- ResourceNotFoundException
+ResourceException     <|-- TextureLoadException
+
+' ================= PHYSICS =================
+package "exceptions.physics" {
+    class PhysicsException {
+        +PhysicsException(msg: String)
+    }
+    class CollisionException {
+        +CollisionException(msg: String)
+    }
+    class PhysicsQueryException {
+        +PhysicsQueryException(msg: String)
+    }
+    class InvalidPhysicsInputException {
+        +InvalidPhysicsInputException(msg: String)
+    }
+    class NullColliderListException {
+        +NullColliderListException(msg: String)
+    }
+    class UnsupportedColliderShapeException {
+        +UnsupportedColliderShapeException(msg: String)
+    }
+    class InvalidRaycastDirectionException {
+        +InvalidRaycastDirectionException(msg: String)
+    }
+    class InvalidRaycastDistanceException {
+        +InvalidRaycastDistanceException(msg: String)
+    }
+    class InvalidCircleCastRadiusException {
+        +InvalidCircleCastRadiusException(msg: String)
+    }
+    class InvalidPhysicsWorldStateException {
+        +InvalidPhysicsWorldStateException(msg: String)
+    }
+    class InvalidTimeStepException {
+        +InvalidTimeStepException(msg: String)
+    }
+    class InvalidTargetFpsException {
+        +InvalidTargetFpsException(msg: String)
+    }
+    class InvalidMassException {
+        +InvalidMassException(msg: String)
+    }
+    class InvalidCollisionInfoException {
+        +InvalidCollisionInfoException(msg: String)
+    }
+    class DegeneratePolygonException {
+        +DegeneratePolygonException(msg: String)
+    }
+}
+
+PhysicsException          <|-- CollisionException
+PhysicsException          <|-- PhysicsQueryException
+PhysicsException          <|-- InvalidPhysicsInputException
+PhysicsException          <|-- InvalidPhysicsWorldStateException
+PhysicsException          <|-- InvalidTimeStepException
+PhysicsException          <|-- InvalidTargetFpsException
+PhysicsException          <|-- InvalidMassException
+PhysicsException          <|-- InvalidCollisionInfoException
+PhysicsException          <|-- DegeneratePolygonException
+PhysicsQueryException     <|-- NullColliderListException
+PhysicsQueryException     <|-- UnsupportedColliderShapeException
+PhysicsQueryException     <|-- InvalidRaycastDirectionException
+PhysicsQueryException     <|-- InvalidRaycastDistanceException
+PhysicsQueryException     <|-- InvalidCircleCastRadiusException
+
+' ================= RENDERING =================
+package "exceptions.rendering" {
+    class RenderingException {
+        +RenderingException(msg: String)
+    }
+    class ShaderException {
+        +ShaderException(msg: String)
+    }
+}
+
+GameException      <|-- RenderingException
+RenderingException <|-- ShaderException
+
+' ================= GAMEPLAY =================
+package "exceptions.gameplay" {
+    class GameplayException {
+        +GameplayException(msg: String)
+    }
+    class InvalidEntityStateException {
+        +InvalidEntityStateException(msg: String)
+    }
+}
+
+GameplayException <|-- InvalidEntityStateException
+
+' ================= SCENE =================
+package "exceptions.scene" {
+    class SceneException {
+        +SceneException(msg: String)
+    }
+    class SceneLoadException {
+        +SceneLoadException(msg: String)
+    }
+}
+
+SceneException <|-- SceneLoadException
+
+' ================= DATABASE =================
+package "exceptions.database" {
+    class DatabaseException {
+        +DatabaseException(msg: String)
+    }
+    class DatabaseConnectionException {
+        +DatabaseConnectionException(msg: String)
+    }
+    class DatabaseInitializationException {
+        +DatabaseInitializationException(msg: String)
+    }
+    class DatabaseNotConnectedException {
+        +DatabaseNotConnectedException(msg: String)
+    }
+    class QueryExecutionException {
+        +QueryExecutionException(msg: String)
+    }
+    class QueryParameterBindingException {
+        +QueryParameterBindingException(msg: String)
+    }
+    class ResultSetProcessingException {
+        +ResultSetProcessingException(msg: String)
+    }
+    class TransactionException {
+        +TransactionException(msg: String)
+    }
+    class EntityMappingException {
+        +EntityMappingException(msg: String)
+    }
+    class ScenePersistenceException {
+        +ScenePersistenceException(msg: String)
+    }
+    class MapPersistenceException {
+        +MapPersistenceException(msg: String)
+    }
+    class SpriteLoadDatabaseException {
+        +SpriteLoadDatabaseException(msg: String)
+    }
+}
+
+DatabaseException <|-- DatabaseConnectionException
+DatabaseException <|-- DatabaseInitializationException
+DatabaseException <|-- DatabaseNotConnectedException
+DatabaseException <|-- QueryExecutionException
+DatabaseException <|-- QueryParameterBindingException
+DatabaseException <|-- ResultSetProcessingException
+DatabaseException <|-- TransactionException
+DatabaseException <|-- EntityMappingException
+DatabaseException <|-- ScenePersistenceException
+DatabaseException <|-- MapPersistenceException
+DatabaseException <|-- SpriteLoadDatabaseException
+
+' ================= FACTORY =================
+package "exceptions.factory" {
+    class FactoryException {
+        +FactoryException(msg: String)
+    }
+    class EntityCreationException {
+        +EntityCreationException(msg: String)
+    }
+    class EnemyCreationException {
+        +EnemyCreationException(msg: String)
+    }
+    class MissingFactoryRegistrationException {
+        +MissingFactoryRegistrationException(msg: String)
+    }
+    class InvalidEntityTypeException {
+        +InvalidEntityTypeException(msg: String)
+    }
+    class InvalidVariantTypeException {
+        +InvalidVariantTypeException(msg: String)
+    }
+    class InvalidEntityCastException {
+        +InvalidEntityCastException(msg: String)
+    }
+    class FactoryRegistryCorruptionException {
+        +FactoryRegistryCorruptionException(msg: String)
+    }
+}
+
+FactoryException                    <|-- EntityCreationException
+FactoryException                    <|-- MissingFactoryRegistrationException
+FactoryException                    <|-- InvalidEntityTypeException
+FactoryException                    <|-- InvalidVariantTypeException
+FactoryException                    <|-- InvalidEntityCastException
+FactoryException                    <|-- FactoryRegistryCorruptionException
+EntityCreationException             <|-- EnemyCreationException
+
+' ================= ANIMATION =================
+package "exceptions.animation" {
+    class AnimationException {
+        +AnimationException(msg: String)
+        +AnimationException(msg: String, cause: Throwable)
+    }
+    class InvalidAnimationClipException {
+        +InvalidAnimationClipException(msg: String)
+    }
+    class InvalidFrameRateException {
+        +InvalidFrameRateException(msg: String)
+    }
+    class AnimationNotSetException {
+        +AnimationNotSetException(msg: String)
+    }
+    class AnimationFrameOutOfBoundsException {
+        +AnimationFrameOutOfBoundsException(msg: String)
+    }
+    class AnimationTimingException {
+        +AnimationTimingException(msg: String)
+    }
+    class AnimationStateConflictException {
+        +AnimationStateConflictException(msg: String)
+    }
+    class MissingAnimationException {
+        +MissingAnimationException(msg: String)
+    }
+    class InvalidDeltaTimeException {
+        +InvalidDeltaTimeException(msg: String)
+    }
+}
+
+AnimationException <|-- InvalidAnimationClipException
+AnimationException <|-- InvalidFrameRateException
+AnimationException <|-- AnimationNotSetException
+AnimationException <|-- AnimationFrameOutOfBoundsException
+AnimationException <|-- AnimationTimingException
+AnimationException <|-- AnimationStateConflictException
+AnimationException <|-- MissingAnimationException
+AnimationException <|-- InvalidDeltaTimeException
+
+' ================= CAMERA =================
+package "exceptions.camera" {
+    class CameraException {
+        +CameraException(msg: String)
+    }
+    class CameraNotInitializedException {
+        +CameraNotInitializedException(msg: String)
+    }
+    class CameraTargetNullException {
+        +CameraTargetNullException(msg: String)
+    }
+    class InvalidCameraStateException {
+        +InvalidCameraStateException(msg: String)
+    }
+    class CameraTransformException {
+        +CameraTransformException(msg: String)
+    }
+    class CameraSmoothingException {
+        +CameraSmoothingException(msg: String)
+    }
+    class CameraProjectionException {
+        +CameraProjectionException(msg: String)
+    }
+    class CameraSingletonViolationException {
+        +CameraSingletonViolationException(msg: String)
+    }
+}
+
+CameraException  <|-- CameraNotInitializedException
+CameraException  <|-- CameraTargetNullException
+CameraException  <|-- InvalidCameraStateException
+CameraException  <|-- CameraTransformException
+CameraException  <|-- CameraSmoothingException
+CameraException  <|-- CameraProjectionException
+CameraException  <|-- CameraSingletonViolationException
+
+' ================= GRAPHICS =================
+package "exceptions.graphics" {
+    class GraphicsException {
+        +GraphicsException(msg: String)
+    }
+    class ImageLoadException {
+        +ImageLoadException(msg: String)
+    }
+    class ImageNotFoundException {
+        +ImageNotFoundException(msg: String)
+    }
+    class ImageReadException {
+        +ImageReadException(msg: String)
+    }
+    class TileRegistryException {
+        +TileRegistryException(msg: String)
+    }
+    class SpriteRegistryException {
+        +SpriteRegistryException(msg: String)
+    }
+    class SpriteNotFoundException {
+        +SpriteNotFoundException(msg: String)
+    }
+    class InvalidSpriteDefinitionException {
+        +InvalidSpriteDefinitionException(msg: String)
+    }
+    class SpriteLoadException {
+        +SpriteLoadException(msg: String)
+    }
+    class SpriteSheetException {
+        +SpriteSheetException(msg: String)
+    }
+    class SpriteCropOutOfBoundsException {
+        +SpriteCropOutOfBoundsException(msg: String)
+    }
+    class AnimationLoadException {
+        +AnimationLoadException(msg: String)
+    }
+    class SpriteRenderException {
+        +SpriteRenderException(msg: String)
+    }
+}
+
+GraphicsException  <|-- ImageLoadException
+ImageLoadException <|-- ImageNotFoundException
+ImageLoadException <|-- ImageReadException
+GraphicsException  <|-- TileRegistryException
+GraphicsException  <|-- SpriteRegistryException
+GraphicsException  <|-- SpriteNotFoundException
+GraphicsException  <|-- InvalidSpriteDefinitionException
+GraphicsException  <|-- SpriteLoadException
+GraphicsException  <|-- SpriteSheetException
+SpriteSheetException <|-- SpriteCropOutOfBoundsException
+GraphicsException  <|-- AnimationLoadException
+GraphicsException  <|-- SpriteRenderException
+
+' ================= LIGHTING =================
+package "exceptions.lighting" {
+    class LightMaskException {
+        +LightMaskException(msg: String)
+    }
+    class LightMaskNotInitializedException {
+        +LightMaskNotInitializedException(msg: String)
+    }
+    class LightMaskInvalidRadiusException {
+        +LightMaskInvalidRadiusException(msg: String)
+    }
+    class LightMaskRenderException {
+        +LightMaskRenderException(msg: String)
+    }
+    class LightMaskOutOfBoundsException {
+        +LightMaskOutOfBoundsException(msg: String)
+    }
+    class GraphicsContextException {
+        +GraphicsContextException(msg: String)
+    }
+}
+
+LightMaskException <|-- LightMaskNotInitializedException
+LightMaskException <|-- LightMaskInvalidRadiusException
+LightMaskException <|-- LightMaskRenderException
+LightMaskException <|-- LightMaskOutOfBoundsException
+LightMaskException <|-- GraphicsContextException
+
+' ================= INPUT =================
+package "exceptions.input" {
+    class InputException {
+        +InputException(msg: String)
+    }
+    class NullInputTargetException {
+        +NullInputTargetException(msg: String)
+    }
+    class InvalidCommandException {
+        +InvalidCommandException(msg: String)
+    }
+    class CommandExecutionException {
+        +CommandExecutionException(msg: String)
+    }
+    class InputDeviceNotAttachedException {
+        +InputDeviceNotAttachedException(msg: String)
+    }
+    class MouseInputException {
+        +MouseInputException(msg: String)
+    }
+    class KeyboardInputException {
+        +KeyboardInputException(msg: String)
+    }
+    class InvalidAimDirectionException {
+        +InvalidAimDirectionException(msg: String)
+    }
+    class InputStateCorruptionException {
+        +InputStateCorruptionException(msg: String)
+    }
+    class CommandTargetMissingException {
+        +CommandTargetMissingException(msg: String)
+    }
+}
+
+InputException <|-- NullInputTargetException
+InputException <|-- InvalidCommandException
+InputException <|-- CommandExecutionException
+InputException <|-- InputDeviceNotAttachedException
+InputException <|-- MouseInputException
+InputException <|-- KeyboardInputException
+InputException <|-- InvalidAimDirectionException
+InputException <|-- InputStateCorruptionException
+InputException <|-- CommandTargetMissingException
+
+' ================= ENTITY MANAGER =================
+package "exceptions.manager" {
+    class EntityManagerException {
+        +EntityManagerException(msg: String)
+    }
+    class EntityAlreadyExistsException {
+        +EntityAlreadyExistsException(msg: String)
+    }
+    class EntityNotFoundException {
+        +EntityNotFoundException(msg: String)
+    }
+    class NullEntityException {
+        +NullEntityException(msg: String)
+    }
+    class InvalidEntityTagException {
+        +InvalidEntityTagException(msg: String)
+    }
+    class EntityListCorruptionException {
+        +EntityListCorruptionException(msg: String)
+    }
+    class EntityUpdateException {
+        +EntityUpdateException(msg: String)
+    }
+    class EntityRenderException {
+        +EntityRenderException(msg: String)
+    }
+    class InvalidGraphicsContextException {
+        +InvalidGraphicsContextException(msg: String)
+    }
+    class EntityStateException {
+        +EntityStateException(msg: String)
+    }
+}
+
+EntityManagerException <|-- EntityAlreadyExistsException
+EntityManagerException <|-- EntityNotFoundException
+EntityManagerException <|-- NullEntityException
+EntityManagerException <|-- InvalidEntityTagException
+EntityManagerException <|-- EntityListCorruptionException
+EntityManagerException <|-- EntityUpdateException
+EntityManagerException <|-- EntityRenderException
+EntityManagerException <|-- InvalidGraphicsContextException
+EntityManagerException <|-- EntityStateException
+
+' ================= MENU =================
+package "exceptions.menu" {
+    class MenuException {
+        +MenuException(msg: String)
+    }
+    class MenuInitializationException {
+        +MenuInitializationException(msg: String)
+    }
+    class MenuRenderException {
+        +MenuRenderException(msg: String)
+    }
+    class MenuComponentException {
+        +MenuComponentException(msg: String)
+    }
+    class NullMenuComponentException {
+        +NullMenuComponentException(msg: String)
+    }
+    class MenuComponentIndexOutOfBoundsException {
+        +MenuComponentIndexOutOfBoundsException(msg: String)
+    }
+    class MenuTagNotFoundException {
+        +MenuTagNotFoundException(msg: String)
+    }
+    class InvalidMenuStateException {
+        +InvalidMenuStateException(msg: String)
+    }
+    class MenuLayoutException {
+        +MenuLayoutException(msg: String)
+    }
+    class MenuVisibilityException {
+        +MenuVisibilityException(msg: String)
+    }
+    class MenuActionException {
+        +MenuActionException(msg: String)
+    }
+}
+
+MenuException          <|-- MenuInitializationException
+MenuException          <|-- MenuRenderException
+MenuException          <|-- MenuComponentException
+MenuComponentException <|-- NullMenuComponentException
+MenuComponentException <|-- MenuComponentIndexOutOfBoundsException
+MenuComponentException <|-- MenuTagNotFoundException
+MenuException          <|-- InvalidMenuStateException
+MenuException          <|-- MenuLayoutException
+MenuException          <|-- MenuVisibilityException
+MenuException          <|-- MenuActionException
+
+' ================= SHOP =================
+package "exceptions.shop" {
+    class ShopException {
+        +ShopException(msg: String)
+    }
+    class InvalidShopStateException {
+        +InvalidShopStateException(msg: String)
+    }
+    class ShopNotAvailableException {
+        +ShopNotAvailableException(msg: String)
+    }
+    class ShopMenuNotInitializedException {
+        +ShopMenuNotInitializedException(msg: String)
+    }
+    class InvalidUpgradeException {
+        +InvalidUpgradeException(msg: String)
+    }
+    class UpgradeNotFoundException {
+        +UpgradeNotFoundException(msg: String)
+    }
+    class UpgradePurchaseException {
+        +UpgradePurchaseException(msg: String)
+    }
+    class InsufficientCreditsException {
+        +InsufficientCreditsException(msg: String)
+    }
+    class InvalidPlayerException {
+        +InvalidPlayerException(msg: String)
+    }
+    class InvalidSellOperationException {
+        +InvalidSellOperationException(msg: String)
+    }
+}
+
+ShopException  <|-- InvalidShopStateException
+ShopException  <|-- ShopNotAvailableException
+ShopException  <|-- ShopMenuNotInitializedException
+ShopException  <|-- InvalidUpgradeException
+ShopException  <|-- UpgradeNotFoundException
+ShopException  <|-- UpgradePurchaseException
+ShopException  <|-- InsufficientCreditsException
+ShopException  <|-- InvalidPlayerException
+ShopException  <|-- InvalidSellOperationException
+
+' ================= TILES =================
+package "exceptions.tiles" {
+    class TileException {
+        +TileException(msg: String)
+    }
+    class InvalidTilesetOrderException {
+        +InvalidTilesetOrderException(msg: String)
+    }
+    class TileResolutionException {
+        +TileResolutionException(msg: String)
+    }
+    class TilesetNotFoundException {
+        +TilesetNotFoundException(msg: String)
+    }
+    class TileCropException {
+        +TileCropException(msg: String)
+    }
+    class EnemySpawnerException {
+        +EnemySpawnerException(msg: String)
+    }
+    class InvalidSpawnTargetException {
+        +InvalidSpawnTargetException(msg: String)
+    }
+    class InvalidEnemyFactoryException {
+        +InvalidEnemyFactoryException(msg: String)
+    }
+}
+
+
+TileException         <|-- InvalidTilesetOrderException
+TileException         <|-- TileResolutionException
+TileResolutionException <|-- TilesetNotFoundException
+TileResolutionException <|-- TileCropException
+TileException         <|-- EnemySpawnerException
+EnemySpawnerException <|-- InvalidSpawnTargetException
+EnemySpawnerException <|-- InvalidEnemyFactoryException
+
+@enduml

@@ -1,0 +1,143 @@
+@startuml
+skinparam classAttributeIconSize 0
+
+
+
+package "AI Integration Layer" {
+  class AIComponent {
+    -profile: BehaviorProfile
+    -brain: EnemyBrain
+    -contextFactory: AIContextFactory
+    +update(dt)
+  }
+
+  class EnemyBrain {
+    -fsm: EnemyStateMachine
+    -movement: MovementModule
+    -tactics: TacticModule
+    +update(ctx)
+  }
+
+  class AIContext {
+    +self: Enemy
+    +player: Player
+    +healthPct: float
+    +playerVisible: boolean
+    +distanceToPlayer: float
+    +nearbyAllies: List<Enemy>
+    +nearbyEnemies: List<Enemy>
+    +nearbyCover: List<Asteroid>
+    +dt: float
+  }
+
+  class AIContextFactory {
+    +build(self): AIContext
+  }
+
+  class BehaviorProfile {
+    +type: EnemyType
+    +detectionRadius: float
+    +attackRange: float
+    +fleeHealthPct: float
+    +speed: float
+    +aggression: float
+    +supportRadius: float
+    +kamikazeChance: float
+  }
+
+  enum EnemyType {
+    SCOUT
+    FIGHTER
+    TORPEDO
+    BOSS
+  }
+}
+
+package "Decision Layer (gdxAI)" {
+  interface EnemyState {
+    +enter(ctx)
+    +update(ctx)
+    +exit(ctx)
+  }
+
+  class EnemyStateMachine {
+    -current: EnemyState
+    -previous: EnemyState
+    +update(ctx)
+    +changeState(next)
+    +getCurrentState()
+  }
+
+  class AcquireTargetState
+  class ChaseState
+  class AttackState
+  class HideState
+  class RegroupState
+  class KamikazeState
+  class SwarmState
+  class SupportState
+}
+
+package "Movement Layer (gdxAI / custom steering)" {
+  class MovementModule {
+    +update(ctx)
+  }
+
+  class SeekBehavior
+  class FleeBehavior
+  class HideBehavior
+  class SwarmBehavior
+  class SupportBehavior
+  class KamikazeBehavior
+}
+
+  class PerceptionSystem {
+    +seePlayer(self): boolean
+    +getNearbyAllies(self): List<Enemy>
+    +getNearbyEnemies(self): List<Enemy>
+    +getNearbyCover(self): List<Asteroid>
+ 
+
+
+}
+
+
+
+AIComponent *-- BehaviorProfile
+AIComponent *-- EnemyBrain
+AIComponent *-- AIContextFactory
+
+AIContextFactory --> PerceptionSystem
+AIContextFactory --> AIContext
+
+EnemyBrain *-- EnemyStateMachine
+EnemyBrain *-- MovementModule
+
+EnemyStateMachine o-- EnemyState
+EnemyStateMachine --> AcquireTargetState
+EnemyStateMachine --> ChaseState
+EnemyStateMachine --> AttackState
+EnemyStateMachine --> HideState
+EnemyStateMachine --> RegroupState
+EnemyStateMachine --> KamikazeState
+EnemyStateMachine --> SwarmState
+EnemyStateMachine --> SupportState
+
+MovementModule ..> SeekBehavior
+MovementModule ..> FleeBehavior
+MovementModule ..> HideBehavior
+MovementModule ..> SwarmBehavior
+MovementModule ..> SupportBehavior
+MovementModule ..> KamikazeBehavior
+
+note right of BehaviorProfile
+loaded from JSON
+per enemy type
+end note
+
+note bottom of EnemyStateMachine
+enter / update / exit
+small states, modular transitions
+end note
+
+@enduml

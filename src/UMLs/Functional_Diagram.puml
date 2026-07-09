@@ -1,0 +1,145 @@
+@startuml IronHalo_Functional_Core
+!theme plain
+left to right direction
+skinparam linetype ortho
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam packageBorderColor #999999
+skinparam packageFontStyle bold
+skinparam packageFontSize 13
+skinparam ArrowColor #555555
+skinparam ClassBackgroundColor #FFFFFF
+skinparam ClassBorderColor #AAAAAA
+skinparam InterfaceBackgroundColor #FFFFF0
+skinparam InterfaceBorderColor #AAAAAA
+skinparam nodesep 35
+skinparam ranksep 45
+hide members
+
+package "Entry" #ECEFF1 {
+  class Main
+}
+
+package "Bootstrap · Game Loop" #E8F4FD {
+  class Game << Singleton >>
+  class Time
+  class GameWindow
+  class GameProgress
+  enum State
+}
+
+package "Scene Management" #FFF3E0 {
+  class SceneManager
+  class SceneLoader
+  class Scene
+  class MapLoader
+  class GameMap
+  class TileLayer
+  class LevelRegistry
+}
+
+package "Persistence" #EFEBE9 {
+  class SaveManager << Singleton >>
+  class DataBaseHandler << Singleton >>
+  class SaveData
+  interface Repository
+  class SQLiteRepository
+}
+
+package "Assets · Rendering · UI" #F9FBE7 {
+  class Camera << Singleton >>
+  class LightMask
+  class SpriteLoader
+  class SpriteRegister
+  class SpriteDefinition
+  class TileRegistry
+  class Tile
+  interface Menu
+  class StartMenu
+  class PauseMenu
+  class SettingsMenu
+  class UpgradeMenu
+  class LevelTransitionMenu
+  class InGameUI
+}
+
+package "Entity System" #F3E5F5 {
+  class Entity
+  class EntityManager << Singleton >>
+  class EntityFactory
+  class EntityDefinition
+  enum EntityType
+}
+
+package "Integration · Contracts" #FAFAFA {
+  interface InputSource
+  interface Command
+  interface Controllable
+  interface Menu
+  interface Repository
+}
+
+Main ..> Game
+
+Game *--> Time
+Game *--> GameWindow
+Game *--> GameProgress
+Game *--> SceneManager
+Game *--> SaveManager
+Game *--> EntityManager
+Game *--> Camera
+Game *--> LevelRegistry
+Game *--> SpriteLoader
+Game *--> TileRegistry
+Game *--> StartMenu
+Game *--> PauseMenu
+Game *--> SettingsMenu
+Game *--> UpgradeMenu
+Game *--> LevelTransitionMenu
+Game *--> InGameUI
+Game ..> SceneLoader : loads
+Game ..> MapLoader : loads
+Game ..> State
+
+SceneManager *--> Scene
+SceneManager *--> SceneLoader
+SceneLoader *--> MapLoader
+SceneLoader *--> Repository
+SceneLoader ..> Scene : «create»
+MapLoader ..> GameMap : «create»
+Scene ..> GameMap
+Scene *--> TileLayer
+SceneManager ..> LevelRegistry
+
+EntityManager *--> Entity
+EntityFactory ..> Entity : «create»
+EntityFactory ..> EntityDefinition
+EntityFactory ..> EntityType
+
+SaveManager *--> DataBaseHandler
+SaveManager ..> SaveData
+SaveManager ..> GameProgress : serializes
+
+SQLiteRepository ..|> Repository
+SceneLoader ..> EntityFactory
+SceneLoader ..> EntityDefinition
+SceneLoader ..> EntityType
+
+KeyboardInputSource ..|> InputSource
+MouseInputHandler ..|> InputSource
+Command ..> Controllable
+
+StartMenu ..|> Menu
+PauseMenu ..|> Menu
+SettingsMenu ..|> Menu
+UpgradeMenu ..|> Menu
+LevelTransitionMenu ..|> Menu
+InGameUI ..|> Menu
+
+Camera *--> LightMask
+SpriteLoader ..> SpriteRegister
+SpriteRegister *--> SpriteDefinition
+TileRegistry *--> Tile
+TileRegistry *--> SpriteDefinition
+
+@enduml

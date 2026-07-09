@@ -1,0 +1,46 @@
+@startuml
+
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+
+skinparam nodesep 20
+skinparam ranksep 20
+skinparam padding 2
+
+skinparam class {
+    BorderColor black
+    ArrowColor black
+    BackgroundColor #F8F8F8
+}
+
+top to bottom direction
+
+' ====== Classes ======
+class Main {
++ main()
+ }
+
+class Game implements Runnable
+
+class ImageLoader
+class BufferedImage
+
+Main --> Game
+
+Game --> GameWindow
+Game --> Thread
+Game --> BufferStrategy
+Game --> Graphics
+Game --> Tile
+
+GameWindow --> JFrame
+GameWindow --> Canvas
+
+Assets --> BufferedImage
+Assets --> SpriteSheet
+SpriteSheet --> BufferedImage
+
+ImageLoader *-- BufferedImage
+
+@enduml

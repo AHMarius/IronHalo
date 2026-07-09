@@ -1,0 +1,189 @@
+@startuml
+left to right direction
+
+' ================= RENDERING =================
+
+package "Rendering System" {
+
+    class Camera {
+        -target: Entity
+        -x: float
+        -smooth: float
+        -follow: boolean
+
+        -lightMask: LightMask
+
+        +setTarget(e: Entity): void
+        +setFollow(v: boolean): void
+        +update(dt: float): void
+
+        +begin(g: Graphics): void
+        +end(g: Graphics): void
+
+        +worldToScreenX(wx: float): float
+        +getOffsetX(): float
+    }
+
+    class LightMask {
+        -centerX: int
+        -centerY: int
+        -radius: int
+        -enabled: boolean
+
+        +setCenter(x: int, y: int): void
+        +setRadius(r: int): void
+        +setEnabled(v: boolean): void
+        +render(g: Graphics): void
+    }
+
+    Camera --> LightMask
+}
+
+' ================= SPRITE SYSTEM =================
+
+package "Sprite System" {
+
+    class SpriteDefinition {
+        +base: Image
+        +moveFrames: List<Image>
+        +shootFrames: List<Image>
+        +deathFrames: List<Image>
+
+        +moveSpeed: float
+        +shootSpeed: float
+        +deathSpeed: float
+
+        +offsetX: int
+        +offsetY: int
+    }
+
+    class SpriteRegister {
+        -sprites: Map<String, SpriteDefinition>
+
+        +register(id: String, def: SpriteDefinition): void
+        +get(id: String): SpriteDefinition
+        +remove(id: String): void
+        +clear(): void
+    }
+
+    class SpriteLoader {
+        -repository: SQLiteRepository
+
+        +loadAll(): void
+        +loadById(id: String): SpriteDefinition
+    }
+
+    SpriteLoader --> SpriteRegister
+    SpriteLoader --> SpriteDefinition
+}
+
+' ================= ANIMATION SYSTEM =================
+
+package "Animation System" {
+
+    class AnimationClip {
+        -frames: List<Image>
+        -speed: float
+        -loop: boolean
+    }
+
+    class AnimationPlayer {
+        -clip: AnimationClip
+        -currentFrame: int
+        -timer: float
+
+        +setClip(c: AnimationClip): void
+        +update(dt: float): void
+        +getFrame(): Image
+    }
+
+    class AnimationComponent {
+        -move: AnimationPlayer
+        -shoot: AnimationPlayer
+        -death: AnimationPlayer
+
+        +update(dt: float): void
+        +getFrame(): Image
+        +triggerDeath(): void
+    }
+
+    AnimationPlayer --> AnimationClip
+    AnimationComponent --> AnimationPlayer
+}
+
+' ================= SCENE SYSTEM =================
+
+package "Scene System" {
+
+    class Scene {
+        -entities: List<Entity>
+
+        +update(dt: float): void
+        +getEntities(): List<Entity>
+    }
+
+    class SceneManager {
+        -current: Scene
+
+        +setScene(s: Scene): void
+        +getScene(): Scene
+    }
+
+    SceneManager --> Scene
+}
+
+' ================= GAMEPLAY =================
+
+package "Gameplay" {
+
+    abstract class Entity {
+        -transform: Transform
+        -spriteRenderer: SpriteRenderer
+        -animation: AnimationComponent
+
+        +update(dt: float): void
+        +render(g: Graphics, camera: Camera): void
+    }
+
+    abstract class Ship {
+    }
+
+    Entity <|-- Ship
+
+    Ship --> WeaponHolder
+    Ship --> AnimationComponent
+
+    interface Weapon {
+        +use(): void
+        +update(dt: float): void
+    }
+
+    abstract class Gun {
+        -cooldown: float
+
+        +shoot(): void
+        +recoil(): void
+        +canShoot(): boolean
+        +update(dt: float): void
+    }
+
+    class WeaponHolder {
+        -weapon: Weapon
+
+        +setWeapon(w: Weapon): void
+        +getWeapon(): Weapon
+        +update(dt: float): void
+    }
+
+    Weapon <|.. Gun
+    WeaponHolder --> Weapon
+}
+
+' ================= FLOW RELATIONSHIPS =================
+
+Camera --> Scene
+Scene --> Entity
+Entity --> SpriteRegister
+Entity --> AnimationComponent
+
+@enduml

@@ -1,0 +1,952 @@
+---- Input/Command.java ----
+package PaooGame.Input;
+
+import PaooGame.Entities.Controllable;
+
+/**
+ * @interface Command
+ * @brief Common interface for commands generated from input.
+ *
+ * This interface is part of the Command pattern and allows encapsulating
+ * actions that will be executed on a controllable object.
+ */
+public interface Command
+{
+    /**
+     * @brief Executes the action associated with the command on the entity.
+     * @param controllable The entity on which the command will be applied
+     */
+    void execute(Controllable controllable);
+}
+
+---- Input/FireCommand.java ----
+package PaooGame.Input;
+
+import PaooGame.Entities.Controllable;
+
+/**
+ * @class FireCommand
+ * @brief Represents the firing command for a entity.
+ *
+ * This class encapsulates the shooting action and executes in on
+ * a Controllable object.
+ */
+public class FireCommand implements Command
+{
+    private final Controllable target;
+
+    /**
+     * @brief Creates a firing command for a target
+     * @param target The controllable entity on which the command will be
+     * executed
+     */
+    public FireCommand(Controllable target)
+    {
+        this.target=target;
+    }
+
+    /**
+     * @brief Executes the firing action.
+     *
+     * If the parameter is not null, the command is executed on it.
+     * Otherwise, the target stored inside the command is used
+     * @param controllable The entity on which the command will be applied
+     */
+    @Override
+    public void execute(Controllable controllable)
+    {
+        System.out.println("shat3");
+        if(controllable!=null)
+            controllable.fire();
+        else if(target!=null)
+            target.fire();
+    }
+}
+
+---- Input/InputSource.java ----
+package PaooGame.Input;
+
+import java.util.List;
+
+/**
+ * @interface InputSource
+ * @brief Defines an input source that will generate commands.
+ *
+ * The input source transforms device events,like from a mouse or keyboard, into a list of Command objects.
+ */
+public interface InputSource
+{
+    /**
+     * @brief Collects the inputs and transforms them into commands.
+     * @return The list of commands
+     */
+    List<Command> pollInputs();
+}
+
+---- Input/KeyboardInputSource.java ----
+package PaooGame.Input;
+
+import PaooGame.Entities.Controllable;
+import PaooGame.Math.Vector2;
+
+import java.awt.*;
+import java.awt.event.*;
+import java.util.List;
+import java.util.ArrayList;
+
+/**
+ * @class KeyboardInputSource
+ * @brief Handles keyboard input and transforms it into commands.
+ * This class gets the keyboard events, stores the state of relevant keys,
+ * and then generates Command objects than can later be executed on an entity.
+ */
+public class KeyboardInputSource extends KeyAdapter implements InputSource
+{
+    private boolean drivePressed;
+    private boolean nextWeaponPressed;
+    private boolean previousWeaponPressed;
+    private boolean interactPressed;
+    private boolean escapePressed;
+    private final Controllable target;
+    private Vector2 currentAimDirection;
+
+    /**
+     * @brief Creates a keyboard-based input source.
+     * @param target The entity associated with this input source.
+     */
+    public KeyboardInputSource(Controllable target)
+    {
+        this.target=target;
+        this.currentAimDirection=new Vector2(0.0f,-1.0f);
+    }
+
+    /**
+     * @brief Attaches the keyboard listener to the graphical component.
+     * The component is made focusable so that it can receive keyboard events.
+     * @param component The component to which the listener is attached.
+     */
+    public void attachTo(Component component)
+    {
+        if(component==null)
+            return;
+        component.addKeyListener(this);
+        component.setFocusable(true);
+        component.requestFocus();
+    }
+
+    /**
+     * @brief Updates the current aim direction.
+     * @param currentAimDirection The new direction
+     */
+    public void setCurrentAimDirection(Vector2 currentAimDirection)
+    {
+        if(currentAimDirection!=null)
+            this.currentAimDirection=currentAimDirection;
+    }
+
+    /**
+     * @brief Handles a key pressed event.
+     * Depending on the key that was pressed, it updates the state
+     * of the commands associated with player control.
+     * @param e The event generated when a key is pressed
+     */
+    @Override
+    public void keyPressed(KeyEvent e)
+    {
+        switch(e.getKeyCode())
+        {
+            case KeyEvent.VK_W : drivePressed=true;
+                break;
+            case KeyEvent.VK_X : nextWeaponPressed=true;
+                break;
+            case KeyEvent.VK_Z : previousWeaponPressed=true;
+                break;
+            case KeyEvent.VK_E : interactPressed=true;
+                break;
+            case KeyEvent.VK_ESCAPE : escapePressed=true;
+                break;
+        }
+    }
+
+    /**
+     * @param e The event generated when a key is released.
+     */
+    @Override
+    public void keyReleased(KeyEvent e)
+    {
+        if(e.getKeyCode()==KeyEvent.VK_W)
+            drivePressed=false;
+    }
+
+    /**
+     * @brief Generates the list of commands corresponding to the current input state.
+     * This method transforms the key states into Command objects.
+     * @return The list of commands generated at the moment.
+     */
+    @Override
+    public List<Command> pollInputs()
+    {
+        List<Command> commands=new ArrayList<>();
+        if(drivePressed)
+            commands.add(new MoveCommand(currentAimDirection,target));
+        if(previousWeaponPressed)
+        {
+            commands.add(new PreviousWeaponCommand(target));
+            previousWeaponPressed=false;
+        }
+        if(nextWeaponPressed)
+        {
+            commands.add(new NextWeaponCommand(target));
+            nextWeaponPressed=false;
+        }
+        return commands;
+    }
+
+    /**
+     * @brief Consumes the interact key state and
+     * returns the current value and resets the internal flag
+     * @return true if the interact key was pressed
+     */
+    public boolean consumeInteractPressed()
+    {
+        boolean value=interactPressed;
+        interactPressed=false;
+        return value;
+    }
+
+    /**
+     * @brief Consumes the escape key state and
+     * returns the current value and resets the internal flag
+     * @return true is the Escape key was pressed
+     */
+    public boolean consumeEscapePressed()
+    {
+        boolean value=escapePressed;
+        escapePressed=false;
+        return value;
+    }
+}
+
+---- Input/MouseInputHandler.java ----
+package PaooGame.Input;
+
+import PaooGame.Camera.Camera;
+import PaooGame.Entities.Player;
+import PaooGame.Entities.Controllable;
+import PaooGame.Game;
+import PaooGame.Math.Vector2;
+
+import java.awt.*;
+import java.awt.event.*;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * @class MouseInputHandler
+ * @brief Handles input coming from the mouse.
+ * This class tracks the cursor position and the state of the left mouse button.
+ */
+public class MouseInputHandler extends MouseAdapter implements MouseMotionListener, InputSource
+{
+    private int mouseX;
+    private int mouseY;
+    private boolean leftPressed;
+    private final Controllable target;
+
+    public MouseInputHandler(Controllable target)
+    {
+        this.target=target;
+    }
+    /**
+     * @brief Attaches the mouse handlers to a graphical component
+     * @param component The component on which the mouse events will take action
+     */
+    public void attachTo(Component component)
+    {
+        if(component==null)return;
+        component.addMouseListener(this);
+        component.addMouseMotionListener(this);
+    }
+
+    /**
+     * @param e The event generated when the left button is pressed.
+     */
+    @Override
+    public void mousePressed(MouseEvent e)
+    {
+        if(e.getButton()==MouseEvent.BUTTON1)
+            leftPressed=true;
+    }
+
+    /**
+     * @param e The event generated when the left button is released.
+     */
+    @Override
+    public void mouseReleased(MouseEvent e)
+    {
+        if(e.getButton()==MouseEvent.BUTTON1)
+            leftPressed=false;
+    }
+
+    /**
+     * @brief Updates the mouse position while dragging.
+     * @param e The event associated with the drag action.
+     */
+    @Override
+    public void mouseDragged(MouseEvent e)
+    {
+        mouseX=e.getX();
+        mouseY=e.getY();
+    }
+
+    /**
+     * @brief Updates the current cursor position
+     * @param e The event associated with cursor movement.
+     */
+    @Override
+    public void mouseMoved(MouseEvent e)
+    {
+        mouseX=e.getX();
+        mouseY=e.getY();
+    }
+
+    /**
+     * @brief Calculates the aim direction from the player to the cursor.
+     * @param player The player for whom the aim direction is calculated.
+     * @return  The normalized aim direction vector.
+     */
+    public Vector2 getAimDirection(Player player)
+    {
+        Game game = Game.getInstance();
+
+        float screenCenterX = game.getWidth() * 0.5f;
+        float worldOffsetX = screenCenterX - Camera.getInstance().getX();
+
+        float playerScreenX = player.getTransform().position.x + worldOffsetX;
+        float playerScreenY = player.getTransform().position.y;
+
+        float dx = mouseX - playerScreenX;
+        float dy = mouseY - playerScreenY;
+
+        Vector2 dir = new Vector2(dx, dy);
+
+        if (dir.length() < 0.0001f)
+            return new Vector2(0, -1);
+
+        return dir.normalize();
+    }
+
+    @Override
+    public List<Command> pollInputs()
+    {
+        List<Command> commands=new ArrayList<>();
+        if(leftPressed)
+            commands.add(new FireCommand(target));
+        return commands;
+    }
+}
+
+---- Input/MoveCommand.java ----
+package PaooGame.Input;
+
+import PaooGame.Entities.Controllable;
+import PaooGame.Math.Vector2;
+
+/**
+ * @class MoveCommand
+ * @brief Represents the movement command for a entity.
+ *
+ * This class encapsulates the movement direction and the target entity.
+ */
+public class MoveCommand implements Command
+{
+    private final Vector2 direction;
+    private final Controllable target;
+
+    /**
+     * @brief Creates a movement command
+     * @param direction The direction in which the entity should move.
+     * @param target The controllable entity on which the movement is applied
+     */
+    public MoveCommand(Vector2 direction,Controllable target)
+    {
+        this.direction=direction;
+        this.target=target;
+    }
+
+    /**
+     * @brief Executes the movement.
+     *
+     * If the parameter is not null, the command is executed on it.
+     * Otherwise, the target stored inside the command is used
+     * @param controllable The entity on which the movement will be applied
+     */
+    @Override
+    public void execute(Controllable controllable)
+    {
+        if(controllable!=null)
+            controllable.move(direction,1f);
+        else if(target!=null)
+            target.move(direction,1f);
+    }
+}
+
+---- Input/NextWeaponCommand.java ----
+package PaooGame.Input;
+
+import PaooGame.Entities.Controllable;
+
+/**
+ * @class NextWeaponCommand
+ * @brief Represents the command for selecting the next weapon.
+ */
+public class NextWeaponCommand implements Command
+{
+    private final Controllable target;
+
+    /**
+     * @brief Creates the command.
+     * @param target The entity on which the command will be applied.
+     */
+    public NextWeaponCommand(Controllable target)
+    {
+        this.target=target;
+    }
+
+    /**
+     * @brief Executes the switch to the next weapon.
+     * @param controllable The entity on which the command will be applied.
+     */
+    @Override
+    public void execute(Controllable controllable)
+    {
+        if(controllable!=null)
+            controllable.nextWeapon();
+        else if(target!=null)
+            target.nextWeapon();
+    }
+}
+
+---- Input/PreviousWeaponCommand.java ----
+package PaooGame.Input;
+
+import PaooGame.Entities.Controllable;
+
+/**
+ * @class PreviousWeaponCommand
+ * @brief Represents the command for selecting the previous weapon.
+ */
+public class PreviousWeaponCommand implements Command
+{
+    private final Controllable target;
+
+    /**
+     * @brief Creates the command.
+     * @param target The entity on which the command will be applied.
+     */
+    public PreviousWeaponCommand(Controllable target)
+    {
+        this.target=target;
+    }
+
+    /**
+     * @brief Executes the switch to the previous weapon.
+     * @param controllable The entity on which the command will be applied.
+     */
+    @Override
+    public void execute(Controllable controllable)
+    {
+        if(controllable!=null)
+            controllable.previousWeapon();
+        else if(target!=null)
+            target.previousWeapon();
+    }
+}
+
+---- Factory/EntityFactory.java ----
+package PaooGame.Factory;
+
+import PaooGame.Entities.Entity;
+import PaooGame.Math.Vector2;
+import PaooGame.Entities.EntityDefinition;
+import PaooGame.Exceptions.Factory.InvalidEntityTypeException;
+import PaooGame.Exceptions.Factory.MissingFactoryRegistrationException;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.function.Function;
+
+public class EntityFactory
+{
+    private static final Map<EntityType, Function<Vector2, Entity>> registry = new HashMap<>();
+
+    public static void register(EntityType type, Function<Vector2, Entity> creator)
+    {
+        if(type==null||creator==null)
+            throw new InvalidEntityTypeException("Cannot have a null entity factory.");
+        registry.put(type,creator);
+    }
+
+    // runtime spawning (Gun, AI, etc.)
+    public static Entity create(EntityType type, float x, float y)
+    {
+        if(type==null)
+            throw new InvalidEntityTypeException("Cannot create a null type entity.");
+        Function<Vector2, Entity> creator = registry.get(type);
+
+        if (creator == null)
+            throw new MissingFactoryRegistrationException("No factory registered for " + type);
+
+        return creator.apply(new Vector2(x, y));
+    }
+
+    // DB / scene spawning
+    public static Entity create(EntityDefinition def, Vector2 position)
+    {
+        if(def==null)
+            throw new InvalidEntityTypeException("Cannot create an entity from a null definition.");
+        EntityType type = def.getType();
+
+        if(type==null)
+            throw new InvalidEntityTypeException("Cannot create a null type entity.");
+        Function<Vector2, Entity> creator = registry.get(type);
+        if(creator==null)
+            throw new MissingFactoryRegistrationException("No factory registered for " + type);
+        Entity entity=creator.apply(position);
+        if (def.getSpriteId()!=null&&!def.getSpriteId().isBlank())
+            entity.setSprite(def.getSpriteId());
+        if(def.getHealth()>0)
+            entity.setHealth((int)def.getHealth());
+        return entity;
+    }
+}
+---- Factory/EntityType.java ----
+package PaooGame.Factory;
+
+public enum EntityType {
+    FIGHTER,
+    SCOUT,
+    TORPEDO,
+    ASTEROID,
+    PROJECTILE,
+    BOSS,
+    BOSS_1,
+    BOSS_2,
+    BOSS_3
+}
+
+---- Weapons/AutoCannonWeapon.java ----
+package PaooGame.Weapons;
+
+public class AutoCannonWeapon extends Gun
+{
+    public AutoCannonWeapon()
+    {
+        super(0.15f,1.0f,1800.0f,2000.0f,20.0f, "projectile_auto_cannon","player_auto_cannon",0.0f,0.0f);
+    }
+}
+
+---- Weapons/AutoGun.java ----
+package PaooGame.Weapons;
+
+public class AutoGun {
+}
+
+---- Weapons/BigSpaceGunWeapon.java ----
+package PaooGame.Weapons;
+
+public class BigSpaceGunWeapon extends Gun
+{
+    public BigSpaceGunWeapon()
+    {
+        super(0.65f,2.4f,1200.0f,2000.0f,50.0f, "projectile_big_space_gun","player_big_space_gun",0.0f,0.0f);
+    }
+}
+
+---- Weapons/Gun.java ----
+package PaooGame.Weapons;
+
+import PaooGame.Entities.Entity;
+import PaooGame.Entities.Player;
+import PaooGame.Entities.Projectile;
+import PaooGame.Factory.EntityFactory;
+import PaooGame.Factory.EntityType;
+import PaooGame.Managers.EntityManager;
+import PaooGame.Math.Vector2;
+import PaooGame.Physics.PhysicsQuerySystem;
+import PaooGame.Physics.PhysicsWorld;
+import PaooGame.Physics.RaycastHit;
+import PaooGame.Physics.Time;
+
+/**
+ * @class Gun
+ * @brief Ranged weapon that fires projectiles using raycast targeting.
+ * The Gun performs a raycast to determine hit location, spawns a projectile,
+ * applies recoil to the user, and enforces a cooldown between shots
+ */
+public class Gun implements Weapon
+{
+    private final float     cooldown;
+    private float           timer;
+    private final float     range;
+    private final float     projectileSpeed;
+    private final float     damageMultiplier;
+    private final float     recoilStrength;
+    private final String    projectileSpriteId;
+    private final String    playerSpriteId;
+    private final float     splashRadius;
+    private final float     splashDamageMultiplier;
+
+
+    public Gun(float cooldown)
+    {
+        this(cooldown,1.0f,1800.0f,2000.0f,20.0f,"projectile_auto_cannon","player_auto_cannon",0.0f,0.0f);
+    }
+
+    public Gun(float cooldown,float damageMultiplier,float projectileSpeed,float range,float recoilStrength,String projectileSpriteId,String playerSpriteId,float splashRadius,float splashDamageMultiplier)
+    {
+        this.cooldown=cooldown;
+        this.damageMultiplier=damageMultiplier;
+        this.projectileSpeed=projectileSpeed;
+        this.range=range;
+        this.recoilStrength=recoilStrength;
+        this.projectileSpriteId=projectileSpriteId;
+        this.playerSpriteId=playerSpriteId;
+        this.splashRadius=splashRadius;
+        this.splashDamageMultiplier=splashDamageMultiplier;
+        this.timer=0.0f;
+    }
+
+    /**
+     * @param user Entity using the weapon.
+     * @brief Attempts to use the weapon.
+     * Fires a shot if cooldown allows.
+     */
+    @Override
+    public void use(Entity user)
+    {
+        if(user==null||user.getTransform()==null||!canShoot())
+            return;
+        shoot(user);
+        timer=cooldown;
+    }
+
+    /**
+     * @param user Entity firing the gun.
+     * @brief Executes the shooting logic.
+     * Performs recoil, raycast targeting, and projectile spawning
+     */
+    private void shoot(Entity user)
+    {
+        recoil(user);
+        System.out.println("shat");
+        Vector2 dir=getForward(user);
+        Vector2 origin=user.getTransform().position.copy().add(dir.copy().scale(20f));
+        PhysicsQuerySystem querySystem=PhysicsWorld.getInstance().getQuerySystem();
+        RaycastHit hit=querySystem.raycast(origin,dir,range);
+        Vector2 targetPoint;
+        Entity targetEntity = null;
+
+        if (hit != null) {
+            targetPoint = hit.getPoint();
+            targetEntity = hit.getEntity();
+        } else {
+            targetPoint = origin.copy().add(dir.scale(range));
+        }
+
+        Entity projectile = EntityFactory.create(EntityType.PROJECTILE, origin.x, origin.y);
+        projectile.getTransform().rotation = user.getTransform().rotation;
+        if(projectile instanceof Projectile)
+        {
+            Projectile p=(Projectile)projectile;
+            p.setOwner(user);
+            p.setProjectileSprite(projectileSpriteId);
+            p.setSplash(splashRadius,splashDamageMultiplier);
+            p.initTrajectory(origin,targetPoint,projectileSpeed,targetEntity,getFinalDamage(user));
+        }
+        PhysicsWorld.getInstance().addInitialEntity(projectile);
+        EntityManager.getInstance().addEntity(projectile);
+    }
+
+    /**
+     * @param user Entity whose direction is computed.
+     * @return Normalized forward vector
+     * @brief Computes forward direction based on entity rotation.
+     */
+    private Vector2 getForward(Entity user) {
+        float angle = user.getTransform().rotation - (float)Math.toRadians(90);
+
+        return new Vector2((float) Math.cos(angle), (float) Math.sin(angle)).normalize();
+    }
+
+    /**
+     * @param user Entity receiving recoil.
+     * @brief Applies recoil force to the user.
+     * Pushes the entity backward when firing
+     */
+    private void recoil(Entity user)
+    {
+        if (user.getRigidBody() == null)
+            return;
+        Vector2 dir = getForward(user).scale(-recoilStrength);
+        user.getRigidBody().addVelocity(dir);
+
+    }
+
+    private boolean canShoot() {
+        return timer <= 0;
+    }
+
+    @Override
+    public void update() {
+        if (timer > 0.0f) {
+            timer -= Time.getDeltaTime();
+        }
+    }
+
+    protected int getFinalDamage(Entity user)
+    {
+        if(user instanceof Player)
+            return Math.max(1,Math.round(((Player)user).getDamage()*damageMultiplier));
+        return Math.max(1,Math.round(10.0f*damageMultiplier));
+    }
+
+    @Override
+    public String getPlayerSpriteId()
+    {
+        return playerSpriteId;
+    }
+}
+---- Weapons/RocketLauncherWeapon.java ----
+package PaooGame.Weapons;
+
+public class RocketLauncherWeapon extends Gun
+{
+    public RocketLauncherWeapon()
+    {
+        super(0.95f,1.8f,900.0f,2000.0f,35.0f, "projectile_rocket","player_rockets",90.0f,0.5f);
+    }
+}
+---- Weapons/Weapon.java ----
+package PaooGame.Weapons;
+
+import PaooGame.Entities.Entity;
+
+public interface Weapon
+{
+    void use(Entity user);
+    void update();
+    String getPlayerSpriteId();
+}
+---- Weapons/WeaponHolder.java ----
+package PaooGame.Weapons;
+
+import PaooGame.Entities.Entity;
+
+/**
+ * @class WeaponHolder
+ * @brief Holds and manages a weapon for an entity.
+ * This class acts as a container for a Weapon instance,
+ * allowing entities to use and update their equipped weapon
+ */
+public class WeaponHolder
+{
+    private Weapon weapon;
+
+    public WeaponHolder()
+    {
+    }
+
+    public Weapon getWeapon()
+    {
+        return weapon;
+    }
+
+    public void setWeapon(Weapon weapon)
+    {
+        this.weapon = weapon;
+    }
+
+    /**
+     * @param user Entity using the weapon.
+     * @brief Uses the equipped weapon.
+     * Calls the weapon's use method if a weapon is present.
+     */
+    public void use(Entity user)
+    {
+        if (weapon != null) {
+            weapon.use(user);
+        }
+    }
+
+    public void update()
+    {
+        if(weapon!=null)
+            weapon.update();
+    }
+}
+
+---- Weapons/WeaponId.java ----
+package PaooGame.Weapons;
+
+public enum WeaponId
+{
+    AUTO_CANNON,
+    BIG_SPACE_GUN,
+    ROCKETS,
+    ZAPPER
+}
+
+---- Weapons/ZapperWeapon.java ----
+package PaooGame.Weapons;
+
+import PaooGame.Entities.Damageable;
+import PaooGame.Entities.EnemyProjectile;
+import PaooGame.Entities.Entity;
+import PaooGame.Entities.Player;
+import PaooGame.Entities.Projectile;
+import PaooGame.Factory.EntityFactory;
+import PaooGame.Factory.EntityType;
+import PaooGame.Managers.EntityManager;
+import PaooGame.Math.Vector2;
+import PaooGame.Physics.PhysicsWorld;
+import PaooGame.Physics.Time;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+
+public class ZapperWeapon implements Weapon
+{
+    private static final float  COOLDOWN=0.45f;
+    private static final float  RANGE=1800.0f;
+    private static final float  PROJECTILE_SPEED=2600.0f;
+    private static final float  DAMAGE_MULTIPLIER=1.25f;
+    private static final float  RECOIL_STRENGTH=10.0f;
+    private static final float  LINE_RADIUS=40.0f;
+    private static final int    MAX_TARGETS=3;
+    private float               timer;
+
+    @Override
+    public void use(Entity user)
+    {
+        if(user==null||user.getTransform()==null||timer>0.0f)
+            return;
+        shoot(user);
+        timer=COOLDOWN;
+    }
+
+    private void shoot(Entity user)
+    {
+        Vector2 dir=getForward(user);
+        Vector2 origin=user.getTransform().position.copy().add(dir.copy().scale(20.0f));
+        Vector2 end=origin.copy().add(dir.copy().scale(RANGE));
+        recoil(user,dir);
+        spawnVisualProjectile(user,origin,end);
+        damagePiercedTargets(user,origin,dir);
+    }
+
+    private void spawnVisualProjectile(Entity user,Vector2 origin,Vector2 end)
+    {
+        Entity projectile=EntityFactory.create(EntityType.PROJECTILE,origin.x,origin.y);
+        projectile.getTransform().rotation=user.getTransform().rotation;
+        if(projectile instanceof Projectile)
+        {
+            Projectile p=(Projectile)projectile;
+            p.setOwner(user);
+            p.setProjectileSprite("projectile_zapper");
+            p.initTrajectory(origin,end,PROJECTILE_SPEED,null,0);
+        }
+        PhysicsWorld.getInstance().addInitialEntity(projectile);
+        EntityManager.getInstance().addEntity(projectile);
+    }
+
+    private void damagePiercedTargets(Entity user,Vector2 origin,Vector2 dir)
+    {
+        List<ZapperTarget> targets=new ArrayList<>();
+        List<Entity> snapshot=new ArrayList<>(EntityManager.getInstance().getEntities());
+        for(Entity entity:snapshot)
+        {
+            if(!canDamage(entity,user)||entity.getTransform()==null)
+                continue;
+            Vector2 toEntity=entity.getTransform().position.copy().sub(origin);
+            float projection=toEntity.dot(dir);
+            if(projection<0.0f||projection>RANGE)
+                continue;
+            Vector2 closestPoint=origin.copy().add(dir.copy().scale(projection));
+            float distance=entity.getTransform().position.copy().sub(closestPoint).length();
+            if(distance<=LINE_RADIUS)
+                targets.add(new ZapperTarget(entity,projection));
+        }
+        targets.sort(Comparator.comparingDouble(target -> target.distance));
+        int damage=getFinalDamage(user);
+        int count=Math.min(MAX_TARGETS,targets.size());
+        for(int i=0;i<count;i++)
+            applyDamage(targets.get(i).entity,damage);
+    }
+
+    private boolean canDamage(Entity entity,Entity user)
+    {
+        if(entity==null||entity==user||!entity.isActive())
+            return false;
+        if(entity instanceof Projectile||entity instanceof EnemyProjectile)
+            return false;
+        String tag=entity.getTag();
+        if(entity instanceof Damageable)
+            return true;
+        return tag!=null&&(tag.equals("enemy")||tag.equals("fighter")||tag.equals("torpedo")||tag.equals("boss"));
+    }
+
+    private void applyDamage(Entity entity,int damage)
+    {
+        if(entity instanceof Damageable)
+        {
+            ((Damageable)entity).applyDamage(damage);
+            return;
+        }
+        entity.setHealth(entity.getHealth()-damage);
+    }
+
+    private int getFinalDamage(Entity user)
+    {
+        if(user instanceof Player)
+            return Math.max(1,Math.round(((Player)user).getDamage()*DAMAGE_MULTIPLIER));
+        return Math.max(1,Math.round(10.0f*DAMAGE_MULTIPLIER));
+    }
+
+    private Vector2 getForward(Entity user)
+    {
+        float angle=user.getTransform().rotation-(float)Math.toRadians(90);
+        return new Vector2((float)Math.cos(angle),(float)Math.sin(angle)).normalize();
+    }
+
+    private void recoil(Entity user,Vector2 direction)
+    {
+        if(user.getRigidBody()!=null)
+            user.getRigidBody().addVelocity(direction.copy().scale(-RECOIL_STRENGTH));
+    }
+
+    @Override
+    public void update()
+    {
+        if(timer>0.0f)
+            timer-=Time.getDeltaTime();
+    }
+
+    @Override
+    public String getPlayerSpriteId()
+    {
+        return "player_zapper";
+    }
+
+    private static class ZapperTarget
+    {
+        private final Entity entity;
+        private final float distance;
+        private ZapperTarget(Entity entity,float distance)
+        {
+            this.entity=entity;
+            this.distance=distance;
+        }
+    }
+}
+

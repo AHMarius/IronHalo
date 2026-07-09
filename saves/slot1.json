@@ -1,0 +1,36 @@
+{
+    "Player": {
+        "maxFuel": 130,
+        "credits": 70651,
+        "fuel": 118,
+        "health": 9105,
+        "resources": 24,
+        "maxHealth": 10000,
+        "ownedUpgrades": [
+            "weapon_t1_2",
+            "weapon_t2_1",
+            "weapon_t1_1",
+            "speed_t2_3",
+            "speed_t1_3",
+            "weapon_t2_3",
+            "speed_t2_2",
+            "speed_t1_2",
+            "weapon_t1_3",
+            "weapon_t2_2",
+            "speed_t2_1",
+            "armor_t1_3",
+            "speed_t1_1",
+            "armor_t2_2",
+            "armor_t1_2",
+            "armor_t2_1",
+            "armor_t2_3",
+            "armor_t1_1"
+        ]
+    },
+    "lastFinishedLevel": 2,
+    "GameProgress": {
+        "currentLevelScene": 2,
+        "creditsEarnedInCurrentLevel": 0,
+        "defeatedBossScenes": [4]
+    }
+}

@@ -1,0 +1,146 @@
+@startuml
+
+!theme plain
+top to bottom direction
+
+' ===================== UI =====================
+
+package "UI System" {
+
+    interface Menu
+
+    abstract class InGameUI implements Menu {
+        #buttonList: List<Button>
+        #textList: List<TextComponent>
+        +update(): void
+        +render(): void
+    }
+
+    class BossUI extends InGameUI {
+        -bossRef: Boss
+        +init(): void
+        +initLayout(String): void
+        +updateBossHealth(): void
+    }
+
+    class LevelUI extends InGameUI {
+        -playerRef: Player
+        -resourceHolder: ResourceHolder
+        -creditHolder: CreditHolder
+        +init(): void
+        +initLayout(String): void
+        +updatePlayerStats(): void
+    }
+
+    class Button
+    class TextComponent
+
+    InGameUI --> Button
+    InGameUI --> TextComponent
+    BossUI --> Boss
+    LevelUI --> Player
+}
+
+' ===================== Layout =====================
+
+package "Layout System" {
+
+    class LayoutData {
+        +componentId: String
+        +x: int
+        +y: int
+        +width: int
+        +height: int
+    }
+
+    class LayoutParser <<utility>> {
+        +{static} parseLayout(String): Map<String, LayoutData>
+        +{static} loadFromFile(String): Map<String, LayoutData>
+    }
+
+    LayoutParser ..> LayoutData
+    BossUI --> LayoutData
+    LevelUI --> LayoutData
+}
+
+' ===================== Entities =====================
+
+package "Entities" {
+
+    abstract class Entity
+
+    interface Ship
+    interface Enemy
+
+    interface Damageable {
+        +applyDamage(int): void
+        +getKilled(): void
+    }
+
+    class Player extends Entity implements Ship, Damageable
+
+    class Boss extends Entity implements Ship, Enemy, Damageable {
+        -bossType: BossType
+        -health: int
+        -maxHealth: int
+    }
+
+    enum BossType {
+        MELEE
+        RANGED
+        HYBRID
+    }
+}
+
+' ===================== Managers =====================
+
+package "Managers" {
+
+    class EntityManager {
+        -{static} instance: EntityManager
+        +{static} getInstance(): EntityManager
+        +add(Entity): void
+        +remove(Entity): void
+        +getByTag(String): Entity
+        +update(float): void
+        +render(Graphics): void
+    }
+
+    Damageable ..> EntityManager
+}
+
+' ===================== Scene =====================
+
+package "Scene System" {
+
+    class Scene
+    class SceneManager
+
+    class LevelRegistry {
+        -unlockedScenes: List<Scene>
+        +unlock(int): void
+        +isUnlocked(int): boolean
+    }
+
+    class LevelSelectorMenu implements Menu {
+        -levelRegistry: LevelRegistry
+        +selectLevel(int): void
+    }
+
+    LevelRegistry --> Scene
+    LevelRegistry --> SceneManager
+    LevelSelectorMenu --> LevelRegistry
+}
+
+' ===================== Shop =====================
+
+package "Shop System" {
+
+    class ResourceHolder
+    class CreditHolder
+
+    LevelUI --> ResourceHolder
+    LevelUI --> CreditHolder
+}
+
+@enduml

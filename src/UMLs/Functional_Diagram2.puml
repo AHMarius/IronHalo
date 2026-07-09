@@ -1,0 +1,249 @@
+@startuml IronHalo_Functional_Gameplay
+!theme plain
+left to right direction
+skinparam linetype ortho
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam packageBorderColor #999999
+skinparam packageFontStyle bold
+skinparam packageFontSize 13
+skinparam ArrowColor #555555
+skinparam ClassBackgroundColor #FFFFFF
+skinparam ClassBorderColor #AAAAAA
+skinparam InterfaceBackgroundColor #FFFFF0
+skinparam InterfaceBorderColor #AAAAAA
+skinparam nodesep 35
+skinparam ranksep 45
+hide members
+
+package "Gameplay Entities" #E8F5E9 {
+  class Player
+  class WeaponHolder
+  interface Enemy
+  class FighterEnemy
+  class ScoutEnemy
+  class TorpedoEnemy
+  class Boss
+  class Asteroid
+}
+
+package "AI" #FFF8E1 {
+  class AIComponent
+  class AIContextFactory
+  class AIContext
+  class EnemyBrain
+  class EnemyStateMachine
+  interface EnemyState
+  class AcquireTargetState
+  class AttackState
+  class ChaseState
+  class HideState
+  class KamikazeState
+  class SwarmState
+  class SupportState
+  class RegroupState
+  class PerceptionSystem
+  class MovementModule
+}
+
+package "Weapons & Combat" #FCE4EC {
+  interface Weapon
+  class Gun
+  class AutoGun
+  class AutoCannonWeapon
+  class BigSpaceGunWeapon
+  class RocketLauncherWeapon
+  class ZapperWeapon
+  class Projectile
+  class EnemyProjectile
+  class HomingProjectile
+  interface Damageable
+}
+
+package "Physics · Collision" #DCEDC8 {
+  class PhysicsWorld << Singleton >>
+  interface PhysicsBody
+  class RigidBody
+  class Collider
+  class BoxCollider
+  class CircleCollider
+  class PolygonCollider
+  class Shape
+  class CollisionSystem
+  class BroadPhaseDetector
+  class NarrowPhaseDetector
+  class SATCollisionDetector
+  class CollisionResolver
+  class ContactEventDispatcher
+}
+
+package "Rendering" #F9FBE7 {
+  class Camera << Singleton >>
+  class SpriteRenderer
+  class AnimationComponent
+  class AnimationPlayer
+  class LightMask
+}
+
+package "Economy · Shop" #E0F2F1 {
+  class ShopManager
+  class Docking
+  class UpgradeService
+  class UpgradeCatalog
+  abstract BaseUpgradeEffect
+  interface UpgradeEffect
+  class ArmorBoost
+  class DamageBoost
+  class HealthBoost
+  class FuelBoost
+  class MaxFuelBoost
+  class MaxHealthBoost
+  class SpeedBoost
+  class EngineUpgrade
+  class WeaponUnlock
+}
+
+package "Integration · Contracts" #FAFAFA {
+  interface Controllable
+  interface Upgradeable
+  interface ResourceHolder
+  interface CreditHolder
+  interface Ship
+  interface EnemyState
+  interface EnemyCombatStats
+  interface EnemySkin
+  interface Menu
+  interface Repository
+  interface Command
+}
+
+class Entity
+class EntityManager
+class EntityFactory
+class EntityDefinition
+enum EntityType
+
+Player --|> Entity
+Player ..|> Controllable
+Player ..|> Damageable
+Player ..|> Upgradeable
+Player ..|> ResourceHolder
+Player ..|> CreditHolder
+Player ..|> Ship
+Player *--> WeaponHolder
+
+WeaponHolder *--> Weapon
+Gun ..|> Weapon
+AutoGun --|> Gun
+AutoCannonWeapon --|> Gun
+BigSpaceGunWeapon --|> Gun
+RocketLauncherWeapon ..|> Weapon
+ZapperWeapon ..|> Weapon
+
+Projectile --|> Entity
+Projectile ..> Damageable
+EnemyProjectile --|> Projectile
+HomingProjectile --|> Projectile
+Gun ..> Projectile
+Weapon ..> Entity
+
+FighterEnemy --|> Entity
+FighterEnemy ..|> Enemy
+FighterEnemy ..|> EnemyCombatStats
+FighterEnemy ..|> EnemySkin
+
+ScoutEnemy --|> Entity
+ScoutEnemy ..|> Enemy
+
+TorpedoEnemy --|> Entity
+TorpedoEnemy ..|> Enemy
+TorpedoEnemy ..|> Ship
+
+Boss --|> Entity
+Boss ..|> Enemy
+Boss ..|> Damageable
+Boss ..|> Ship
+
+Asteroid --|> Entity
+Asteroid ..|> Damageable
+
+AIComponent *--> AIContextFactory
+AIComponent *--> EnemyBrain
+AIComponent *--> Entity
+
+AIContextFactory ..> AIContext : «create»
+AIContextFactory ..> Entity
+AIContextFactory ..> Player
+AIContextFactory *--> PerceptionSystem
+
+EnemyBrain *--> EnemyStateMachine
+EnemyBrain *--> MovementModule
+EnemyStateMachine *--> EnemyState
+
+AcquireTargetState ..|> EnemyState
+AttackState ..|> EnemyState
+ChaseState ..|> EnemyState
+HideState ..|> EnemyState
+KamikazeState ..|> EnemyState
+SwarmState ..|> EnemyState
+SupportState ..|> EnemyState
+RegroupState ..|> EnemyState
+
+PhysicsWorld *--> Collider
+PhysicsWorld *--> RigidBody
+PhysicsWorld *--> CollisionSystem
+
+RigidBody ..|> PhysicsBody
+Collider *--> Shape
+BoxCollider --|> Collider
+CircleCollider --|> Collider
+PolygonCollider --|> Collider
+
+CollisionSystem *--> BroadPhaseDetector
+CollisionSystem *--> NarrowPhaseDetector
+CollisionSystem *--> CollisionResolver
+CollisionSystem *--> ContactEventDispatcher
+NarrowPhaseDetector ..> SATCollisionDetector
+
+Entity *--> Transform
+Entity *--> RigidBody
+Entity *--> Collider
+Entity *--> SpriteRenderer
+Entity *--> AIComponent
+
+Camera *--> LightMask
+SpriteRenderer *--> AnimationComponent
+AnimationComponent *--> AnimationPlayer
+
+ShopManager *--> Docking
+ShopManager ..> Player
+ShopManager ..> UpgradeMenu
+UpgradeService ..> Player
+UpgradeCatalog ..> UpgradeEffect
+BaseUpgradeEffect ..|> UpgradeEffect
+ArmorBoost --|> BaseUpgradeEffect
+DamageBoost --|> BaseUpgradeEffect
+HealthBoost --|> BaseUpgradeEffect
+FuelBoost --|> BaseUpgradeEffect
+MaxFuelBoost --|> BaseUpgradeEffect
+MaxHealthBoost --|> BaseUpgradeEffect
+SpeedBoost --|> BaseUpgradeEffect
+EngineUpgrade --|> BaseUpgradeEffect
+WeaponUnlock --|> BaseUpgradeEffect
+
+UpgradeMenu ..|> Menu
+UpgradeMenu *--> UpgradeCatalog
+UpgradeMenu *--> UpgradeService
+
+Docking ..> Player
+Docking ..> Entity
+Docking ..> RigidBody
+
+Command ..> Controllable
+
+EntityManager *--> Entity
+EntityFactory ..> Entity : «create»
+EntityFactory ..> EntityDefinition
+EntityFactory ..> EntityType
+
+@enduml

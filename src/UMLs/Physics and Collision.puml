@@ -1,0 +1,257 @@
+@startuml
+
+!theme plain
+top to bottom direction
+skinparam linetype ortho
+
+' ======================
+' TRANSFORM
+' ======================
+
+class Transform {
+  + position: Vector2
+  + rotation: float
+  + scale: Vector2
+  + freezeX: boolean
+  + freezeY: boolean
+  + freezeRotation: boolean
+
+  + getMatrix(): Matrix
+}
+
+class RigidBody {
+  - transform: Transform
+  - velocity: Vector2
+  - angularVelocity: float
+  - mass: float
+  - linearDamping: float
+  - angularDamping: float
+
+  + addForce(force: Vector2): void
+  + addForceAtPoint(force: Vector2, point: Vector2): void
+  + integrate(deltaTime: float): void
+}
+
+' ======================
+' ENTITY SYSTEM
+' ======================
+
+abstract class Entity {
+  - transform: Transform
+
+  + getWorldPosition(): Vector2
+  + setWorldPosition(pos: Vector2): void
+  + getRotation(): float
+  + setRotation(rot: float): void
+  + getScale(): Vector2
+  + setScale(scale: Vector2): void
+  + update(deltaTime: float): void
+}
+
+class Player
+class Asteroid
+class Projectile
+
+Entity <|-- Player
+Entity <|-- Asteroid
+Entity <|-- Projectile
+
+Entity *-- Transform
+
+
+' ======================
+' COLLIDER SYSTEM
+' ======================
+
+abstract class Collider {
+  + getEntity(): Entity
+  + getShape(): Shape
+}
+
+class BoxCollider
+class CircleCollider
+class PolygonCollider
+
+Collider <|-- BoxCollider
+Collider <|-- CircleCollider
+Collider <|-- PolygonCollider
+
+Collider --> Entity
+
+
+' ======================
+' SHAPES
+' ======================
+
+abstract class Shape {
+  + getWorldVertices(): Vector2[]
+}
+
+class CircleShape {
+  + radius: float
+  + center: Vector2
+}
+
+class BoxShape {
+  + halfExtents: Vector2
+  + transform: Transform
+}
+
+class PolygonShape {
+  + vertices: Vector2[]
+  + transform: Transform
+}
+
+Shape <|-- CircleShape
+Shape <|-- BoxShape
+Shape <|-- PolygonShape
+
+Collider --> Shape
+
+
+' ======================
+' PHYSICS BODY
+' ======================
+
+interface PhysicsBody {
+  + addForce(force: Vector2): void
+  + getVelocity(): Vector2
+  + setVelocity(v: Vector2): void
+  + getMass(): float
+  + integrate(deltaTime: float): void
+}
+
+
+PhysicsBody <|.. RigidBody
+RigidBody --> Entity
+
+enum ContactState {
+  Enter
+  Stay
+  Exit
+}
+
+class ContactPair {
+  + colliderA: Collider
+  + colliderB: Collider
+  + state: ContactState
+  + manifold: ContactManifold
+}
+
+class ContactManifold {
+  + normal: Vector2
+  + penetration: float
+  + points: List<ContactPoint>
+}
+
+class ContactPoint {
+  + position: Vector2
+  + normal: Vector2
+  + impulse: float
+}
+
+ContactPair *-- ContactManifold
+ContactManifold *-- ContactPoint
+
+
+' ======================
+' SAT SYSTEM (NARROW PHASE CORE)
+' ======================
+
+class SATCollisionDetector {
+  + test(a: Shape, b: Shape): CollisionInfo
+  + getAxes(shape: Shape): Vector2[]
+  + project(shape: Shape, axis: Vector2): Projection
+  + overlap(a: Projection, b: Projection): boolean
+}
+
+class Projection {
+  + min: float
+  + max: float
+}
+
+class CollisionInfo {
+  + normal: Vector2
+  + penetration: float
+  + contactPoint: Vector2
+}
+
+
+SATCollisionDetector --> Projection
+SATCollisionDetector --> CollisionInfo
+
+
+' ======================
+' COLLISION PIPELINE
+' ======================
+
+class PhysicsWorld {
+  + step(deltaTime: float): void
+  + entities: List<Entity>
+}
+
+class CollisionSystem {
+  - broadPhase: BroadPhaseDetector
+  - narrowPhase: NarrowPhaseDetector
+  - sat: SATCollisionDetector
+  - resolver: CollisionResolver
+  - dispatcher: ContactEventDispatcher
+
+  + step(deltaTime: float): void
+}
+
+class BroadPhaseDetector {
+  + findPairs(colliders: List<Collider>): List<ContactPair>
+}
+
+class NarrowPhaseDetector {
+  + detect(pair: ContactPair): CollisionInfo
+}
+
+class CollisionResolver {
+  + resolve(info: CollisionInfo): void
+}
+
+class ContactEventDispatcher {
+  + dispatch(pair: ContactPair): void
+}
+
+PhysicsWorld --> CollisionSystem
+
+CollisionSystem *-- BroadPhaseDetector
+CollisionSystem *-- NarrowPhaseDetector
+CollisionSystem *-- SATCollisionDetector
+CollisionSystem *-- CollisionResolver
+CollisionSystem *-- ContactEventDispatcher
+CollisionSystem *-- "0..*" ContactPair : activePairs
+
+NarrowPhaseDetector --> SATCollisionDetector
+SATCollisionDetector --> Shape
+
+BroadPhaseDetector --> ContactPair
+ContactEventDispatcher --> ContactPair
+
+
+' ======================
+' PHYSICS QUERY SYSTEM (RAYCASTS / OVERLAPS)
+' ======================
+
+class PhysicsQuerySystem {
+  + raycast(origin: Vector2, dir: Vector2, dist: float): RaycastHit
+  + circleCast(...)
+  + boxCast(...)
+}
+
+class RaycastHit {
+  + point: Vector2
+  + normal: Vector2
+  + distance: float
+  + collider: Collider
+  + entity: Entity
+}
+
+PhysicsQuerySystem --> Collider
+PhysicsQuerySystem --> RaycastHit
+PhysicsWorld --> PhysicsQuerySystem
+
+@enduml

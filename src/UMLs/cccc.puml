@@ -1,0 +1,1066 @@
+@startuml
+
+!theme plain
+top to bottom direction
+
+
+class ArmorBoost {
+  + ArmorBoost(String, String, String, String, int, int):
+  + apply(Player): void
+}
+class Assets {
+  + Assets():
+  + Init(): void
+}
+class BaseUpgradeEffect {
+  + BaseUpgradeEffect(String, String, String, String, int):
+  + getCost(): int
+  + getName(): String
+  + getID(): String
+  + getCategory(): String
+  + getDescription(): String
+}
+class BoxCollider {
+  + BoxCollider(Entity, BoxShape, boolean):
+  + getShape(): BoxShape
+}
+class BoxShape {
+  + BoxShape(Vector2):
+  + getSupport(Vector2, Transform): Vector2
+  + project(Vector2, Transform): Projection
+  + getHalfExtents(): Vector2
+  + getWorldVertices(Transform): Vector2[]
+}
+class BroadPhaseDetector {
+  + BroadPhaseDetector():
+  ~ findPairs(List<Collider>): List<ContactPair>
+}
+class Button {
+  + Button(String):
+  + interactFunctionality(): void
+  + isActive(): boolean
+  + initComponent(): void
+  + setSize(Dimension): void
+  + setPosition(Point): boolean
+  + renderComponent(): void
+  + setFunctionality(ActionListener): void
+  + getLabel(): String
+  + setVisibility(boolean): void
+}
+class CircleCollider {
+  + CircleCollider(Entity, CircleShape, boolean):
+  + getShape(): CircleShape
+}
+class CircleShape {
+  + CircleShape(float, Vector2):
+  + project(Vector2, Transform): Projection
+  + getSupport(Vector2, Transform): Vector2
+  + getRadius(): float
+  + getWorldVertices(Transform): Vector2[]
+}
+class Collider {
+  + Collider(Entity, Shape, boolean):
+  + getEntity(): Entity
+  + isEnabled(): boolean
+  + setTrigger(boolean): void
+  + setEnabled(boolean): void
+  + getTransform(): Transform
+  + getShape(): Shape
+  + isTrigger(): boolean
+}
+class CollisionInfo {
+  + CollisionInfo(Collider, Collider, Vector2, float, List<Vector2>):
+}
+class CollisionResolver {
+  + CollisionResolver():
+  - resolveVelocity(CollisionInfo): void
+  - resolvePosition(CollisionInfo): void
+  + resolve(CollisionInfo): void
+}
+class CollisionSystem {
+  + CollisionSystem():
+  + step(List<Collider>): void
+}
+interface Command << interface >> {
+  + execute(Controllable): void
+}
+class ContactEventDispatcher {
+  + ContactEventDispatcher():
+  - onExit(ContactPair): void
+  + dispatch(ContactPair): void
+  - onEnter(ContactPair): void
+  - onStay(ContactPair): void
+}
+class ContactManifold {
+  + ContactManifold(Collider, Collider, Vector2, float, List<ContactPoint>):
+}
+class ContactPair {
+  + ContactPair(Collider, Collider):
+  + updateState(boolean): void
+  + hashCode(): int
+  + involves(Collider): boolean
+  + setManifold(ContactManifold): void
+  + equals(Object): boolean
+}
+class ContactPoint {
+  + ContactPoint(Vector2, float):
+}
+enum ContactState << enumeration >> {
+  + ContactState():
+  + valueOf(String): ContactState
+  + values(): ContactState[]
+}
+interface Controllable << interface >> {
+  + move(Vector2, float): void
+  + previousWeapon(): void
+  + nextWeapon(): void
+  + fire(): void
+}
+interface CreditHolder << interface >> {
+  + getCredits(): int
+  + spendCredits(int): boolean
+  + addCredits(int): void
+}
+class DamageBoost {
+  + DamageBoost(String, String, String, String, int, int):
+  + apply(Player): void
+}
+class DataBaseHandler {
+  - DataBaseHandler():
+  + close(): void
+  + init(String): void
+  + executeQuery(String, Object[]): Optional<ResultSet>
+  + closeResultSet(ResultSet): void
+  + executeUpdate(String, Object[]): int
+  + connect(): boolean
+  + isConnected(): boolean
+  + getInstance(): DataBaseHandler
+}
+class DefaultEnemyFactory {
+  + DefaultEnemyFactory(EntityFactory):
+  + createEnemy(EntityType, VariantType, Vector2): Enemy
+}
+interface Enemy << interface >> {
+  + getRewardValue(): int
+  + takeDamage(int): void
+  + getContactDamage(): int
+}
+interface EnemyFactory << interface >> {
+  + createEnemy(EntityType, VariantType, Vector2): Enemy
+}
+class EnemySpawnerTile {
+  + EnemySpawnerTile(BufferedImage, int, EntityType, VariantType):
+  + Draw(Graphics, int, int, int): void
+  + trySpawn(int, int, int, EnemyFactory, Scene): void
+}
+class EnhancedButton {
+  + EnhancedButton(String, String, String, String):
+  + initComponent(): void
+  + isActive(): boolean
+  + interactFunctionality(): void
+  + setPosition(Point): boolean
+  + renderComponent(): void
+  + setSize(Dimension): void
+  + setFunctionality(ActionListener): void
+  + setEnabled(boolean): void
+  + setVisibility(boolean): void
+  - setScaledIcon(String): void
+}
+class Entity {
+  + Entity(String, String, Transform):
+  + setCollider(Collider): void
+  + setActive(boolean): void
+  + isActive(): boolean
+  + setRigidBody(RigidBody): void
+  + render(Graphics): void
+  + update(): void
+  + onCollisionExit(Entity): void
+  + onCollisionStay(Entity): void
+  + setTransform(Transform): void
+  + getTag(): String
+  + getName(): String
+  + onCollisionEnter(Entity): void
+  + getRigidBody(): RigidBody
+  + getPosition(): Vector2
+  + getCollider(): Collider
+  + getTransform(): Transform
+}
+class EntityFactory {
+  - EntityFactory():
+  + register(EntityType, BiFunction<Vector2, VariantType, Entity>): void
+  + create(EntityType, float, float, VariantType): Entity
+}
+interface EntityFlyweight << interface >>
+enum EntityType << enumeration >> {
+  + EntityType():
+  + values(): EntityType[]
+  + valueOf(String): EntityType
+}
+class FighterEnemy {
+  + FighterEnemy():
+}
+class FireCommand {
+  + FireCommand(Controllable):
+  + execute(Controllable): void
+}
+class FuelBoost {
+  + FuelBoost(String, String, String, String, int, int):
+  + apply(Player): void
+}
+class Game {
+  - Game():
+  - drawShopPrompt(): void
+  + StopGame(): void
+  + getInstance(): Game
+  + StartGame(): void
+  + run(): void
+  - Update(): void
+  - InitGame(): void
+  + init(String, int, int): void
+  - startNewGame(): void
+  - Draw(): void
+}
+class GameMap {
+  + GameMap(int, int, String):
+  + getHeight(): int
+  + getWidth(): int
+  + getPath(): String
+  + getLayers(): List<TileLayer>
+  + addLayer(TileLayer): void
+}
+class GameWindow {
+  + GameWindow(String, int, int):
+  + GetFrame(): JFrame
+  + GetWndWidth(): int
+  + GetCanvas(): Canvas
+  + BuildGameWindow(): void
+  + GetWndHeight(): int
+}
+class HealthBoost {
+  + HealthBoost(String, String, String, String, int, int):
+  + apply(Player): void
+}
+class Holder {
+  + Holder():
+}
+class Holder {
+  + Holder():
+}
+class ImageComponent {
+  + ImageComponent(String):
+  + getImagePath(): String
+  + setSize(Dimension): void
+  + loadImage(String): boolean
+  + initComponent(): void
+  + setPosition(Point): boolean
+  + isActive(): boolean
+  + renderComponent(): void
+  + setVisibility(boolean): void
+}
+class ImageLoader {
+  + ImageLoader():
+  + LoadImage(String): BufferedImage
+}
+interface InputSource << interface >> {
+  + pollInputs(): List<Command>
+}
+interface InteractableComponent << interface >> {
+  + interactFunctionality(): void
+  + setFunctionality(ActionListener): void
+}
+class KeyboardInputSource {
+  + KeyboardInputSource(Controllable):
+  + setCurrentAimDirection(Vector2): void
+  + consumeInteractPressed(): boolean
+  + keyReleased(KeyEvent): void
+  + consumeEscapePressed(): boolean
+  + keyPressed(KeyEvent): void
+  + attachTo(Component): void
+  + pollInputs(): List<Command>
+}
+class Main {
+  + Main():
+  + main(String[]): void
+}
+class MapLoader {
+  + MapLoader(Repository):
+  + load(int): GameMap
+  + loadFromFile(String): GameMap
+}
+class Matrix3 {
+  + Matrix3():
+  + Matrix3(float[]):
+  + Matrix3(float, float, float, float, float, float, float, float, float):
+  + multiply(Matrix3): Matrix3
+  + setIdentity(): void
+  + transform(Vector2): Vector2
+}
+interface Menu << interface >> {
+  + setInactiveByTag(String, boolean): boolean
+  + renderComponents(): boolean
+  + addComponent(UIComponent): boolean
+  + deleteComponentAtIndex(int): boolean
+}
+class MouseInputHandler {
+  + MouseInputHandler():
+  + mouseDragged(MouseEvent): void
+  + getAimDirection(Player): Vector2
+  + isLeftPressed(): boolean
+  + mousePressed(MouseEvent): void
+  + mouseReleased(MouseEvent): void
+  + attachTo(Component): void
+  + mouseMoved(MouseEvent): void
+}
+class MoveCommand {
+  + MoveCommand(Vector2, Controllable):
+  + execute(Controllable): void
+}
+class NarrowPhaseDetector {
+  + NarrowPhaseDetector():
+  + NarrowPhaseDetector(SATCollisionDetector):
+  ~ detect(ContactPair): CollisionInfo
+}
+class NextWeaponCommand {
+  + NextWeaponCommand(Controllable):
+  + execute(Controllable): void
+}
+class Panel {
+  + Panel():
+  + isActive(): boolean
+  + addComponent(UIComponent): boolean
+  + setInactiveByTag(String, boolean): boolean
+  + setVisibility(boolean): void
+  + setPanelLayout(LayoutManager): void
+  + deleteComponentAtIndex(int): boolean
+  + initComponent(): void
+  + setSize(Dimension): void
+  + renderComponent(): void
+  + renderComponents(): boolean
+  + setPosition(Point): boolean
+}
+class PauseMenu {
+  + PauseMenu(JFrame, Runnable, Runnable, Runnable):
+  + renderComponents(): boolean
+  + addComponent(UIComponent): boolean
+  + deleteComponentAtIndex(int): boolean
+  + show(): void
+  + initComponent(): void
+  + hide(): void
+  + setInactiveByTag(String, boolean): boolean
+}
+interface PhysicsBody << interface >> {
+  + getVelocity(): Vector2
+  + setVelocity(Vector2): void
+  + integrate(Transform): void
+  + getMass(): float
+  + addForce(Vector2): void
+}
+class PhysicsQuerySystem {
+  + PhysicsQuerySystem():
+  + update(List<Collider>): void
+  + raycast(Vector2, Vector2, float): RaycastHit
+  + circleCast(Vector2, Vector2, float, float): RaycastHit
+}
+class PhysicsWorld {
+  + PhysicsWorld(List<Entity>):
+  - processEntityQueues(): void
+  + getEntities(): List<Entity>
+  + removeEntity(Entity): void
+  + getQuerySystem(): PhysicsQuerySystem
+  + step(): void
+  + addEntity(Entity): void
+}
+class Player {
+  + Player(String, String, Transform):
+  + getHealth(): int
+  + getArmor(): int
+  + setHealth(int): void
+  + nextWeapon(): void
+  + hasUpgrade(String): boolean
+  - initializePhysics(): void
+  + getMaxHealth(): int
+  + previousWeapon(): void
+  + move(Vector2, float): void
+  + getMaxFuel(): int
+  + shoot(): void
+  + setFuel(int): void
+  + setMoveSpeed(float): void
+  + getResources(): int
+  + getDamage(): int
+  + setMaxFuel(int): void
+  + setMaxHealth(int): void
+  + spendResources(int): boolean
+  + fire(): void
+  + setAimDirection(Vector2): void
+  + update(): void
+  - drawDebugSquare(Graphics): void
+  + getCredits(): int
+  + render(Graphics): void
+  + spendCredits(int): boolean
+  + getMoveSpeed(): float
+  + setArmor(int): void
+  + addCredits(int): void
+  + setDamage(int): void
+  + getFuel(): int
+  + applyUpgrade(UpgradeEffect): void
+  + rotate(float, float): void
+  + getAimDirection(): Vector2
+  + addResources(int): void
+}
+class PolygonCollider {
+  + PolygonCollider(Entity, PolygonShape, boolean):
+  + getShape(): PolygonShape
+}
+class PolygonShape {
+  + PolygonShape(Vector2[]):
+  + project(Vector2, Transform): Projection
+  + getSupport(Vector2, Transform): Vector2
+  + getWorldVertices(Transform): Vector2[]
+}
+class PreviousWeaponCommand {
+  + PreviousWeaponCommand(Controllable):
+  + execute(Controllable): void
+}
+class Projection {
+  + Projection(float, float):
+  + getOverlap(Projection): float
+  + overlaps(Projection): boolean
+}
+class RaycastHit {
+  + RaycastHit(Vector2, Vector2, float, Collider, Entity):
+  + getCollider(): Collider
+  + getPoint(): Vector2
+  + getEntity(): Entity
+  + getNormal(): Vector2
+  + getDistance(): float
+  + hasHit(): boolean
+}
+interface Repository << interface >> {
+  + loadEntities(int): List<Entity>
+  + saveScene(Scene): void
+  + sceneExists(int): boolean
+  + updateScene(Scene): void
+  + deleteScene(Scene): void
+  + loadMap(int): String
+}
+interface ResourceHolder << interface >> {
+  + addResources(int): void
+  + getResources(): int
+  + spendResources(int): boolean
+}
+class RigidBody {
+  + RigidBody():
+  + setAngularDamping(float): void
+  + setVelocity(Vector2): void
+  + getMass(): float
+  + getRestitution(): float
+  + getLiniearDamping(): float
+  + computeInertia(Transform): float
+  + setInertia(float): void
+  + addVelocity(Vector2): void
+  + getVelocity(): Vector2
+  + getInvMass(): float
+  + addForce(Vector2): void
+  + integrate(Transform): void
+  + addTorque(float): void
+  + setMass(float): void
+  + getAngularDamping(): float
+  + setLiniearDamping(float): void
+  + addForceAtPoint(Vector2, Vector2, Transform): void
+}
+class SATCollisionDetector {
+  + SATCollisionDetector():
+  + test(Collider, Collider): CollisionInfo
+  - testCirclePolygon(Collider, Collider): CollisionInfo?
+  + getAxis(Collider): List<Vector2>
+  + project(Collider, Vector2): Projection
+  - testPolygonPolygon(Collider, Collider): CollisionInfo?
+  - testCircleCircle(Collider, Collider): CollisionInfo?
+}
+class SQLiteRepository {
+  + SQLiteRepository(DataBaseHandler):
+  + saveScene(Scene): void
+  + loadEntities(int): List<Entity>
+  + deleteScene(Scene): void
+  + loadMap(int): String
+  + sceneExists(int): boolean
+  + updateScene(Scene): void
+}
+class Scene {
+  + Scene(GameMap):
+  + Scene():
+  + addEntity(Entity): void
+  + setMap(GameMap): void
+  + setId(int): void
+  + getEnitities(): List<Entity>
+  + getMap(): GameMap
+  + getId(): int
+}
+class SceneLoader {
+  + SceneLoader(Repository, MapLoader):
+  + load(int): Scene
+}
+class SceneManager {
+  + SceneManager(SceneLoader):
+  + loadScene(int): void
+  + switchScene(Scene): void
+  + getSceneCurrent(): Scene
+}
+class ScoutEnemy {
+  + ScoutEnemy():
+}
+class SellService {
+  + SellService(int):
+  + sellAll(Player): int
+}
+class SettingsMenu {
+  + SettingsMenu(JFrame, Runnable):
+  + isMuted(): boolean
+  + getSoundVolume(): int
+  + deleteComponentAtIndex(int): boolean
+  + setInactiveByTag(String, boolean): boolean
+  + addComponent(UIComponent): boolean
+  + initComponent(): void
+  - createSlider(): JSlider
+  + renderComponents(): boolean
+  + getMusicVolume(): int
+  + show(): void
+  + hide(): void
+}
+class Shape {
+  + Shape():
+  + getSupport(Vector2, Transform): Vector2
+  + project(Vector2, Transform): Projection
+  + getWorldVertices(Transform): Vector2[]
+}
+interface Ship << interface >> {
+  + shoot(): void
+  + rotate(float, float): void
+}
+class ShopManager {
+  + ShopManager(Player, UpgradeMenu):
+  + isMovementLocked(): boolean
+  + isShopOpen(): boolean
+  + closeShopFromUI(): void
+  + update(): void
+  - undockPlayer(): void
+  + getState(): ShopState
+  + debugForceDocked(): void
+  + setPlayerInsideShopMap(boolean): void
+  + onInteractPressed(): void
+  + onEscapePressed(): void
+}
+enum ShopState << enumeration >> {
+  + ShopState():
+  + values(): ShopState[]
+  + valueOf(String): ShopState
+}
+class SpeedBoost {
+  + SpeedBoost(String, String, String, String, int, float):
+  + apply(Player): void
+}
+class SpriteSheet {
+  + SpriteSheet(BufferedImage, int, int):
+  + SpriteSheet(BufferedImage):
+  + crop(int, int): BufferedImage
+}
+class StartMenu {
+  + StartMenu(JFrame, Runnable):
+  + show(): void
+  - showPlayButtons(): void
+  + hide(): void
+  - showMainButtons(): void
+  + addComponent(UIComponent): boolean
+  + deleteComponentAtIndex(int): boolean
+  + initComponent(): void
+  + renderComponents(): boolean
+  + setInactiveByTag(String, boolean): boolean
+}
+enum State << enumeration >> {
+  + State():
+  + values(): State[]
+  + valueOf(String): State
+}
+class TextComponent {
+  + TextComponent(String):
+  + getText(): String
+  + setVisibility(boolean): void
+  + setText(String): void
+  + initComponent(): void
+  + isActive(): boolean
+  + setPosition(Point): boolean
+  + renderComponent(): void
+  + setSize(Dimension): void
+}
+class Tile {
+  + Tile(BufferedImage, int, boolean):
+  + isSolid(): boolean
+  + Draw(Graphics, int, int, int): void
+  + decodeGid(int): int
+  + getGid(): int
+}
+class TileLayer {
+  + TileLayer(String, int, int, int[]):
+  + getHeight(): int
+  + getWidth(): int
+  + getName(): String
+  + getRawGid(int, int): int
+}
+class TileRegistry {
+  + TileRegistry():
+  - findTileset(int): TilesetEntry?
+  + resolve(int): Tile
+  + register(SpriteSheet, int, int): void
+}
+class TilesetEntry {
+  ~ TilesetEntry(SpriteSheet, int, int):
+}
+class Time {
+  - Time():
+  + getDeltaTime(): float
+  + init(int): void
+  + shouldUpdate(): boolean
+}
+class TorpedoEnemy {
+  + TorpedoEnemy():
+}
+class Transform {
+  + Transform():
+  + Transform(Vector2, Vector2, float):
+  + isFreezeRotation(): boolean
+  + setFreezeRotation(boolean): void
+  + getMatrix(): Matrix3
+  + isFreezeX(): boolean
+  + setFreezeX(boolean): void
+  + isFreezeY(): boolean
+  + setFreezeY(boolean): void
+}
+interface UIComponent << interface >> {
+  + renderComponent(): void
+  + initComponent(): void
+  + setVisibility(boolean): void
+  + isActive(): boolean
+  + setPosition(Point): boolean
+  + setSize(Dimension): void
+}
+class UpgradeCatalog {
+  + UpgradeCatalog():
+  + getAvailableUpgrades(): List<UpgradeEffect>
+  + getByCategory(String): List<UpgradeEffect>
+}
+interface UpgradeEffect << interface >> {
+  + apply(Player): void
+  + getID(): String
+  + getCategory(): String
+  + getDescription(): String
+  + getCost(): int
+  + getName(): String
+}
+class UpgradeMenu {
+  + UpgradeMenu(JFrame, Player, UpgradeService, SellService, UpgradeCatalog):
+  + show(): void
+  + renderComponents(): boolean
+  - refreshSingleButton(UpgradeEffect, JButton, int, int): void
+  - buildUpgradeGrid(int, int): void
+  - setButtonBackground(JButton, String, int, int): void
+  - selectUpgrade(UpgradeEffect): void
+  + addComponent(UIComponent): boolean
+  + setInactiveByTag(String, boolean): boolean
+  - createImageLabel(String, int, int, int, int): JLabel
+  - createUpgradeButton(UpgradeEffect, int, int, int, int): JButton
+  + hide(): void
+  + buildUI(): void
+  + isVisible(): boolean
+  + deleteComponentAtIndex(int): boolean
+  - purchaseSelected(): void
+  - bindEscapeKey(): void
+  + setOnCloseAction(Runnable): void
+  - placeCategory(List<UpgradeEffect>, int, int): void
+  - refreshUI(): void
+}
+class UpgradeService {
+  + UpgradeService():
+  + purchase(Player, UpgradeEffect): boolean
+}
+interface Upgradeable << interface >> {
+  + applyUpgrade(UpgradeEffect): void
+  + hasUpgrade(String): boolean
+}
+enum VariantType << enumeration >> {
+  + VariantType():
+  + values(): VariantType[]
+  + valueOf(String): VariantType
+}
+class Vector2 {
+  + Vector2(float, float):
+  + add(Vector2): Vector2
+  + dot(Vector2): float
+  + length(): float
+  + copy(): Vector2
+  + normalize(): Vector2
+  + sub(Vector2): Vector2
+  + scale(float): Vector2
+}
+
+ArmorBoost              -[#000082,plain]-^  BaseUpgradeEffect
+ArmorBoost              -[#595959,dashed]->  Player
+Assets                  -[#595959,dashed]->  ImageLoader
+Assets                  -[#595959,dashed]->  SpriteSheet            : "«create»"
+Assets                 "1" *-[#595959,plain]-> "tileRegistry\n1" TileRegistry
+Assets                  -[#595959,dashed]->  TileRegistry           : "«create»"
+BaseUpgradeEffect       -[#008200,dashed]-^  UpgradeEffect
+BoxCollider             -[#595959,dashed]->  BoxShape
+BoxCollider             -[#000082,plain]-^  Collider
+BoxCollider             -[#595959,dashed]->  Entity
+BoxCollider             -[#595959,dashed]->  Shape
+BoxShape                -[#595959,dashed]->  BoxShape
+BoxShape                -[#595959,dashed]->  Projection             : "«create»"
+BoxShape                -[#000082,plain]-^  Shape
+BoxShape                -[#595959,dashed]->  Transform
+BoxShape                -[#595959,dashed]->  Vector2                : "«create»"
+BoxShape               "1" *-[#595959,plain]-> "halfExtent\n1" Vector2
+BroadPhaseDetector      -[#595959,dashed]->  Collider
+BroadPhaseDetector      -[#595959,dashed]->  ContactPair            : "«create»"
+Button                  -[#008200,dashed]-^  InteractableComponent
+Button                  -[#008200,dashed]-^  UIComponent
+CircleCollider          -[#595959,dashed]->  CircleShape
+CircleCollider          -[#000082,plain]-^  Collider
+CircleCollider          -[#595959,dashed]->  Entity
+CircleCollider          -[#595959,dashed]->  Shape
+CircleShape             -[#595959,dashed]->  Projection             : "«create»"
+CircleShape             -[#000082,plain]-^  Shape
+CircleShape             -[#595959,dashed]->  Transform
+CircleShape             -[#595959,dashed]->  Vector2                : "«create»"
+Collider               "1" *-[#595959,plain]-> "entity\n1" Entity
+Collider               "1" *-[#595959,plain]-> "shape\n1" Shape
+Collider                -[#595959,dashed]->  Transform
+CollisionInfo          "1" *-[#595959,plain]-> "a\n1" Collider
+CollisionInfo          "1" *-[#595959,plain]-> "contactPoints\n*" Vector2
+CollisionResolver       -[#595959,dashed]->  Collider
+CollisionResolver       -[#595959,dashed]->  CollisionInfo
+CollisionResolver       -[#595959,dashed]->  CollisionResolver
+CollisionResolver       -[#595959,dashed]->  Entity
+CollisionResolver       -[#595959,dashed]->  RigidBody
+CollisionResolver       -[#595959,dashed]->  Vector2                : "«create»"
+CollisionSystem        "1" *-[#595959,plain]-> "broadPhaseDetector\n1" BroadPhaseDetector
+CollisionSystem         -[#595959,dashed]->  BroadPhaseDetector     : "«create»"
+CollisionSystem         -[#595959,dashed]->  Collider
+CollisionSystem         -[#595959,dashed]->  CollisionInfo
+CollisionSystem        "1" *-[#595959,plain]-> "collisionResolver\n1" CollisionResolver
+CollisionSystem         -[#595959,dashed]->  CollisionResolver      : "«create»"
+CollisionSystem        "1" *-[#595959,plain]-> "contactEventDispatcher\n1" ContactEventDispatcher
+CollisionSystem         -[#595959,dashed]->  ContactEventDispatcher : "«create»"
+CollisionSystem         -[#595959,dashed]->  ContactPair
+CollisionSystem         -[#595959,dashed]->  NarrowPhaseDetector    : "«create»"
+CollisionSystem        "1" *-[#595959,plain]-> "narrowPhaseDetector\n1" NarrowPhaseDetector
+CollisionSystem         -[#595959,dashed]->  SATCollisionDetector   : "«create»"
+Command                 -[#595959,dashed]->  Controllable
+ContactEventDispatcher  -[#595959,dashed]->  Collider
+ContactEventDispatcher  -[#595959,dashed]->  ContactEventDispatcher
+ContactEventDispatcher  -[#595959,dashed]->  ContactPair
+ContactEventDispatcher  -[#595959,dashed]->  Entity
+ContactManifold        "1" *-[#595959,plain]-> "a\n1" Collider
+ContactManifold        "1" *-[#595959,plain]-> "contactPoints\n*" ContactPoint
+ContactManifold         -[#595959,dashed]->  ContactPoint           : "«create»"
+ContactManifold        "1" *-[#595959,plain]-> "normal\n1" Vector2
+ContactPair            "1" *-[#595959,plain]-> "a\n1" Collider
+ContactPair            "1" *-[#595959,plain]-> "contactManifold\n1" ContactManifold
+ContactPair             -[#595959,dashed]->  ContactPair
+ContactPair            "1" *-[#595959,plain]-> "state\n1" ContactState
+ContactPoint           "1" *-[#595959,plain]-> "position\n1" Vector2
+Controllable            -[#595959,dashed]->  Vector2
+DamageBoost             -[#000082,plain]-^  BaseUpgradeEffect
+DamageBoost             -[#595959,dashed]->  Player
+DataBaseHandler         -[#595959,dashed]->  DataBaseHandler
+DataBaseHandler         -[#595959,dashed]->  Holder
+DefaultEnemyFactory     -[#595959,dashed]->  Enemy
+DefaultEnemyFactory     -[#008200,dashed]-^  EnemyFactory
+DefaultEnemyFactory     -[#595959,dashed]->  Entity
+DefaultEnemyFactory    "1" *-[#595959,plain]-> "entityFactory\n1" EntityFactory
+DefaultEnemyFactory     -[#595959,dashed]->  EntityType
+DefaultEnemyFactory     -[#595959,dashed]->  VariantType
+DefaultEnemyFactory     -[#595959,dashed]->  Vector2
+EnemyFactory            -[#595959,dashed]->  Enemy
+EnemyFactory            -[#595959,dashed]->  EntityType
+EnemyFactory            -[#595959,dashed]->  VariantType
+EnemyFactory            -[#595959,dashed]->  Vector2
+EnemySpawnerTile        -[#595959,dashed]->  Enemy
+EnemySpawnerTile        -[#595959,dashed]->  EnemyFactory
+EnemySpawnerTile        -[#595959,dashed]->  Entity
+EnemySpawnerTile       "1" *-[#595959,plain]-> "entityType\n1" EntityType
+EnemySpawnerTile        -[#595959,dashed]->  Scene
+EnemySpawnerTile        -[#000082,plain]-^  Tile
+EnemySpawnerTile       "1" *-[#595959,plain]-> "variantType\n1" VariantType
+EnemySpawnerTile        -[#595959,dashed]->  Vector2                : "«create»"
+EnhancedButton          -[#595959,dashed]->  EnhancedButton
+EnhancedButton          -[#008200,dashed]-^  InteractableComponent
+EnhancedButton          -[#008200,dashed]-^  UIComponent
+Entity                 "1" *-[#595959,plain]-> "collider\n1" Collider
+Entity                  -[#595959,dashed]->  Entity
+Entity                 "1" *-[#595959,plain]-> "rigidBody\n1" RigidBody
+Entity                 "1" *-[#595959,plain]-> "transform\n1" Transform
+Entity                  -[#595959,dashed]->  Vector2                : "«create»"
+EntityFactory           -[#595959,dashed]->  Entity
+EntityFactory          "1" *-[#595959,plain]-> "registry\n*" EntityType
+EntityFactory           -[#595959,dashed]->  VariantType
+EntityFactory           -[#595959,dashed]->  Vector2                : "«create»"
+FireCommand             -[#008200,dashed]-^  Command
+FireCommand            "1" *-[#595959,plain]-> "target\n1" Controllable
+FuelBoost               -[#000082,plain]-^  BaseUpgradeEffect
+FuelBoost               -[#595959,dashed]->  Player
+Game                    -[#595959,dashed]->  Assets
+Game                    -[#595959,dashed]->  Command
+Game                    -[#595959,dashed]->  DataBaseHandler
+Game                    -[#595959,dashed]->  Entity
+Game                    -[#595959,dashed]->  FireCommand            : "«create»"
+Game                    -[#595959,dashed]->  Game
+Game                    -[#595959,dashed]->  GameMap
+Game                    -[#595959,dashed]->  GameWindow             : "«create»"
+Game                   "1" *-[#595959,plain]-> "wnd\n1" GameWindow
+Game                    -[#595959,dashed]->  Holder
+Game                   "1" *-[#595959,plain]-> "keyboardInputSource\n1" KeyboardInputSource
+Game                    -[#595959,dashed]->  KeyboardInputSource    : "«create»"
+Game                    -[#595959,dashed]->  MapLoader              : "«create»"
+Game                   "1" *-[#595959,plain]-> "mouseInputHandler\n1" MouseInputHandler
+Game                    -[#595959,dashed]->  MouseInputHandler      : "«create»"
+Game                    -[#595959,dashed]->  PauseMenu              : "«create»"
+Game                   "1" *-[#595959,plain]-> "pauseMenu\n1" PauseMenu
+Game                   "1" *-[#595959,plain]-> "pw\n1" PhysicsWorld
+Game                    -[#595959,dashed]->  PhysicsWorld           : "«create»"
+Game                    -[#595959,dashed]->  Player                 : "«create»"
+Game                   "1" *-[#595959,plain]-> "player\n1" Player
+Game                    -[#595959,dashed]->  SQLiteRepository       : "«create»"
+Game                    -[#595959,dashed]->  Scene
+Game                    -[#595959,dashed]->  SceneLoader            : "«create»"
+Game                   "1" *-[#595959,plain]-> "sceneManager\n1" SceneManager
+Game                    -[#595959,dashed]->  SceneManager           : "«create»"
+Game                    -[#595959,dashed]->  SellService            : "«create»"
+Game                   "1" *-[#595959,plain]-> "sellService\n1" SellService
+Game                    -[#595959,dashed]->  ShopManager            : "«create»"
+Game                   "1" *-[#595959,plain]-> "shopManager\n1" ShopManager
+Game                    -[#595959,dashed]->  ShopState
+Game                    -[#595959,dashed]->  StartMenu              : "«create»"
+Game                   "1" *-[#595959,plain]-> "startMenu\n1" StartMenu
+Game                   "1" *-[#595959,plain]-> "state\n1" State
+Game                    -[#595959,dashed]->  Tile
+Game                    -[#595959,dashed]->  TileLayer
+Game                    -[#595959,dashed]->  TileRegistry
+Game                    -[#595959,dashed]->  Time
+Game                    -[#595959,dashed]->  Transform              : "«create»"
+Game                   "1" *-[#595959,plain]-> "upgradeCatalog\n1" UpgradeCatalog
+Game                    -[#595959,dashed]->  UpgradeCatalog         : "«create»"
+Game                    -[#595959,dashed]->  UpgradeMenu            : "«create»"
+Game                   "1" *-[#595959,plain]-> "upgradeMenu\n1" UpgradeMenu
+Game                   "1" *-[#595959,plain]-> "upgradeService\n1" UpgradeService
+Game                    -[#595959,dashed]->  UpgradeService         : "«create»"
+Game                    -[#595959,dashed]->  Vector2                : "«create»"
+GameMap                "1" *-[#595959,plain]-> "layers\n*" TileLayer
+HealthBoost             -[#000082,plain]-^  BaseUpgradeEffect
+HealthBoost             -[#595959,dashed]->  Player
+Holder                  +-[#820000,plain]-  DataBaseHandler
+Holder                 "1" *-[#595959,plain]-> "INSTANCE\n1" DataBaseHandler
+Holder                  -[#595959,dashed]->  DataBaseHandler        : "«create»"
+Holder                  +-[#820000,plain]-  Game
+Holder                 "1" *-[#595959,plain]-> "INSTANCE\n1" Game
+Holder                  -[#595959,dashed]->  Game                   : "«create»"
+ImageComponent          -[#595959,dashed]->  ImageComponent
+ImageComponent          -[#008200,dashed]-^  UIComponent
+ImageLoader             -[#595959,dashed]->  ImageLoader
+InputSource             -[#595959,dashed]->  Command
+KeyboardInputSource     -[#595959,dashed]->  Command
+KeyboardInputSource    "1" *-[#595959,plain]-> "target\n1" Controllable
+KeyboardInputSource     -[#008200,dashed]-^  InputSource
+KeyboardInputSource     -[#595959,dashed]->  MoveCommand            : "«create»"
+KeyboardInputSource     -[#595959,dashed]->  NextWeaponCommand      : "«create»"
+KeyboardInputSource     -[#595959,dashed]->  PreviousWeaponCommand  : "«create»"
+KeyboardInputSource    "1" *-[#595959,plain]-> "currentAimDirection\n1" Vector2
+KeyboardInputSource     -[#595959,dashed]->  Vector2                : "«create»"
+Main                    -[#595959,dashed]->  Game
+MapLoader               -[#595959,dashed]->  GameMap                : "«create»"
+MapLoader               -[#595959,dashed]->  MapLoader
+MapLoader              "1" *-[#595959,plain]-> "repository\n1" Repository
+MapLoader               -[#595959,dashed]->  TileLayer              : "«create»"
+Matrix3                 -[#595959,dashed]->  Matrix3                : "«create»"
+Matrix3                 -[#595959,dashed]->  Vector2                : "«create»"
+Menu                    -[#595959,dashed]->  UIComponent
+MouseInputHandler       -[#595959,dashed]->  Entity
+MouseInputHandler       -[#595959,dashed]->  Player
+MouseInputHandler       -[#595959,dashed]->  Vector2                : "«create»"
+MoveCommand             -[#008200,dashed]-^  Command
+MoveCommand            "1" *-[#595959,plain]-> "target\n1" Controllable
+MoveCommand            "1" *-[#595959,plain]-> "direction\n1" Vector2
+NarrowPhaseDetector     -[#595959,dashed]->  Collider
+NarrowPhaseDetector     -[#595959,dashed]->  CollisionInfo
+NarrowPhaseDetector     -[#595959,dashed]->  ContactPair
+NarrowPhaseDetector     -[#595959,dashed]->  SATCollisionDetector   : "«create»"
+NarrowPhaseDetector    "1" *-[#595959,plain]-> "collisionDetector\n1" SATCollisionDetector
+NarrowPhaseDetector     -[#595959,dashed]->  Vector2
+NextWeaponCommand       -[#008200,dashed]-^  Command
+NextWeaponCommand      "1" *-[#595959,plain]-> "target\n1" Controllable
+Panel                   -[#595959,dashed]->  Button
+Panel                   -[#595959,dashed]->  ImageComponent
+Panel                   -[#008200,dashed]-^  Menu
+Panel                   -[#595959,dashed]->  Panel
+Panel                   -[#595959,dashed]->  TextComponent
+Panel                   -[#008200,dashed]-^  UIComponent
+Panel                  "1" *-[#595959,plain]-> "components\n*" UIComponent
+PauseMenu              "1" *-[#595959,plain]-> "continueButton\n1" Button
+PauseMenu               -[#595959,dashed]->  Button                 : "«create»"
+PauseMenu               -[#595959,dashed]->  ImageComponent         : "«create»"
+PauseMenu              "1" *-[#595959,plain]-> "backgroundImage\n1" ImageComponent
+PauseMenu               -[#008200,dashed]-^  Menu
+PauseMenu              "1" *-[#595959,plain]-> "panel\n1" Panel
+PauseMenu               -[#595959,dashed]->  Panel                  : "«create»"
+PauseMenu               -[#595959,dashed]->  PauseMenu
+PauseMenu              "1" *-[#595959,plain]-> "settingsMenu\n1" SettingsMenu
+PauseMenu               -[#595959,dashed]->  SettingsMenu           : "«create»"
+PauseMenu              "1" *-[#595959,plain]-> "titleText\n1" TextComponent
+PauseMenu               -[#595959,dashed]->  TextComponent          : "«create»"
+PauseMenu               -[#595959,dashed]->  UIComponent
+PhysicsBody             -[#595959,dashed]->  Transform
+PhysicsBody             -[#595959,dashed]->  Vector2
+PhysicsQuerySystem      -[#595959,dashed]->  BoxShape
+PhysicsQuerySystem      -[#595959,dashed]->  CircleShape
+PhysicsQuerySystem     "1" *-[#595959,plain]-> "colliders\n*" Collider
+PhysicsQuerySystem      -[#595959,dashed]->  PolygonShape
+PhysicsQuerySystem      -[#595959,dashed]->  RaycastHit             : "«create»"
+PhysicsQuerySystem      -[#595959,dashed]->  Vector2                : "«create»"
+PhysicsWorld           "1" *-[#595959,plain]-> "colliders\n*" Collider
+PhysicsWorld           "1" *-[#595959,plain]-> "collisionSystem\n1" CollisionSystem
+PhysicsWorld            -[#595959,dashed]->  CollisionSystem        : "«create»"
+PhysicsWorld           "1" *-[#595959,plain]-> "entities\n*" Entity
+PhysicsWorld           "1" *-[#595959,plain]-> "querySystem\n1" PhysicsQuerySystem
+PhysicsWorld            -[#595959,dashed]->  PhysicsQuerySystem     : "«create»"
+PhysicsWorld            -[#595959,dashed]->  PhysicsWorld
+PhysicsWorld            -[#595959,dashed]->  RigidBody
+Player                  -[#008200,dashed]-^  Controllable
+Player                  -[#008200,dashed]-^  CreditHolder
+Player                  -[#000082,plain]-^  Entity
+Player                  -[#595959,dashed]->  Player
+Player                  -[#008200,dashed]-^  ResourceHolder
+Player                  -[#595959,dashed]->  RigidBody              : "«create»"
+Player                  -[#008200,dashed]-^  Ship
+Player                  -[#595959,dashed]->  Transform
+Player                  -[#595959,dashed]->  UpgradeEffect
+Player                  -[#008200,dashed]-^  Upgradeable
+Player                  -[#595959,dashed]->  Vector2                : "«create»"
+Player                 "1" *-[#595959,plain]-> "aimDirection\n1" Vector2
+PolygonCollider         -[#000082,plain]-^  Collider
+PolygonCollider         -[#595959,dashed]->  Entity
+PolygonCollider         -[#595959,dashed]->  PolygonShape
+PolygonCollider         -[#595959,dashed]->  Shape
+PolygonShape            -[#595959,dashed]->  PolygonShape
+PolygonShape            -[#595959,dashed]->  Projection             : "«create»"
+PolygonShape            -[#000082,plain]-^  Shape
+PolygonShape            -[#595959,dashed]->  Transform
+PolygonShape           "1" *-[#595959,plain]-> "vertices\n*" Vector2
+PolygonShape            -[#595959,dashed]->  Vector2                : "«create»"
+PreviousWeaponCommand   -[#008200,dashed]-^  Command
+PreviousWeaponCommand  "1" *-[#595959,plain]-> "target\n1" Controllable
+Projection              -[#595959,dashed]->  Projection
+RaycastHit             "1" *-[#595959,plain]-> "collider\n1" Collider
+RaycastHit             "1" *-[#595959,plain]-> "entity\n1" Entity
+RaycastHit             "1" *-[#595959,plain]-> "point\n1" Vector2
+Repository              -[#595959,dashed]->  Entity
+Repository              -[#595959,dashed]->  Scene
+RigidBody               -[#008200,dashed]-^  PhysicsBody
+RigidBody               -[#595959,dashed]->  RigidBody
+RigidBody               -[#595959,dashed]->  Time
+RigidBody               -[#595959,dashed]->  Transform
+RigidBody              "1" *-[#595959,plain]-> "velocity\n1" Vector2
+RigidBody               -[#595959,dashed]->  Vector2                : "«create»"
+SATCollisionDetector    -[#595959,dashed]->  CircleShape
+SATCollisionDetector    -[#595959,dashed]->  Collider
+SATCollisionDetector    -[#595959,dashed]->  CollisionInfo          : "«create»"
+SATCollisionDetector    -[#595959,dashed]->  Projection             : "«create»"
+SATCollisionDetector    -[#595959,dashed]->  SATCollisionDetector
+SATCollisionDetector    -[#595959,dashed]->  Shape
+SATCollisionDetector    -[#595959,dashed]->  Vector2                : "«create»"
+SQLiteRepository       "1" *-[#595959,plain]-> "dbHandler\n1" DataBaseHandler
+SQLiteRepository        -[#595959,dashed]->  Entity
+SQLiteRepository        -[#595959,dashed]->  EntityFactory
+SQLiteRepository        -[#595959,dashed]->  EntityType
+SQLiteRepository        -[#595959,dashed]->  GameMap
+SQLiteRepository        -[#008200,dashed]-^  Repository
+SQLiteRepository        -[#595959,dashed]->  SQLiteRepository
+SQLiteRepository        -[#595959,dashed]->  Scene
+SQLiteRepository        -[#595959,dashed]->  VariantType
+Scene                  "1" *-[#595959,plain]-> "entities\n*" Entity
+Scene                  "1" *-[#595959,plain]-> "map\n1" GameMap
+SceneLoader             -[#595959,dashed]->  Entity
+SceneLoader             -[#595959,dashed]->  GameMap
+SceneLoader            "1" *-[#595959,plain]-> "mapLoader\n1" MapLoader
+SceneLoader            "1" *-[#595959,plain]-> "repository\n1" Repository
+SceneLoader             -[#595959,dashed]->  Scene                  : "«create»"
+SceneManager           "1" *-[#595959,plain]-> "sceneCurrent\n1" Scene
+SceneManager           "1" *-[#595959,plain]-> "sceneLoader\n1" SceneLoader
+SellService             -[#595959,dashed]->  Player
+SettingsMenu            -[#595959,dashed]->  Button                 : "«create»"
+SettingsMenu           "1" *-[#595959,plain]-> "backButton\n1" Button
+SettingsMenu            -[#595959,dashed]->  ImageComponent         : "«create»"
+SettingsMenu           "1" *-[#595959,plain]-> "backgroundImage\n1" ImageComponent
+SettingsMenu            -[#008200,dashed]-^  Menu
+SettingsMenu            -[#595959,dashed]->  Panel                  : "«create»"
+SettingsMenu           "1" *-[#595959,plain]-> "panel\n1" Panel
+SettingsMenu            -[#595959,dashed]->  SettingsMenu
+SettingsMenu            -[#595959,dashed]->  TextComponent          : "«create»"
+SettingsMenu           "1" *-[#595959,plain]-> "titleText\n1" TextComponent
+SettingsMenu            -[#595959,dashed]->  UIComponent
+Shape                   -[#595959,dashed]->  Projection
+Shape                   -[#595959,dashed]->  Transform
+Shape                   -[#595959,dashed]->  Vector2
+ShopManager            "1" *-[#595959,plain]-> "player\n1" Player
+ShopManager             -[#595959,dashed]->  ShopManager
+ShopManager            "1" *-[#595959,plain]-> "state\n1" ShopState
+ShopManager            "1" *-[#595959,plain]-> "upgradeMenu\n1" UpgradeMenu
+SpeedBoost              -[#000082,plain]-^  BaseUpgradeEffect
+SpeedBoost              -[#595959,dashed]->  Player
+SpriteSheet             -[#595959,dashed]->  SpriteSheet
+StartMenu               -[#595959,dashed]->  Button                 : "«create»"
+StartMenu              "1" *-[#595959,plain]-> "settingsButton\n1" Button
+StartMenu              "1" *-[#595959,plain]-> "backgroundImage\n1" ImageComponent
+StartMenu               -[#595959,dashed]->  ImageComponent         : "«create»"
+StartMenu               -[#008200,dashed]-^  Menu
+StartMenu               -[#595959,dashed]->  Panel                  : "«create»"
+StartMenu              "1" *-[#595959,plain]-> "panel\n1" Panel
+StartMenu              "1" *-[#595959,plain]-> "settingsMenu\n1" SettingsMenu
+StartMenu               -[#595959,dashed]->  SettingsMenu           : "«create»"
+StartMenu               -[#595959,dashed]->  StartMenu
+StartMenu               -[#595959,dashed]->  UIComponent
+State                   +-[#820000,plain]-  Game
+TextComponent           -[#008200,dashed]-^  UIComponent
+TileRegistry            -[#595959,dashed]->  SpriteSheet
+TileRegistry            -[#595959,dashed]->  Tile                   : "«create»"
+TileRegistry           "1" *-[#595959,plain]-> "cache\n*" Tile
+TileRegistry            -[#595959,dashed]->  TileRegistry
+TileRegistry            -[#595959,dashed]->  TilesetEntry           : "«create»"
+TileRegistry           "1" *-[#595959,plain]-> "tilesets\n*" TilesetEntry
+TilesetEntry           "1" *-[#595959,plain]-> "sheet\n1" SpriteSheet
+TilesetEntry            +-[#820000,plain]-  TileRegistry
+Transform               -[#595959,dashed]->  Matrix3                : "«create»"
+Transform              "1" *-[#595959,plain]-> "position\n1" Vector2
+Transform               -[#595959,dashed]->  Vector2                : "«create»"
+UpgradeCatalog          -[#595959,dashed]->  ArmorBoost             : "«create»"
+UpgradeCatalog          -[#595959,dashed]->  DamageBoost            : "«create»"
+UpgradeCatalog          -[#595959,dashed]->  FuelBoost              : "«create»"
+UpgradeCatalog          -[#595959,dashed]->  HealthBoost            : "«create»"
+UpgradeCatalog          -[#595959,dashed]->  SpeedBoost             : "«create»"
+UpgradeCatalog         "1" *-[#595959,plain]-> "upgrades\n*" UpgradeEffect
+UpgradeEffect           -[#595959,dashed]->  Player
+UpgradeMenu            "1" *-[#595959,plain]-> "purchaseButton\n1" EnhancedButton
+UpgradeMenu             -[#595959,dashed]->  EnhancedButton         : "«create»"
+UpgradeMenu             -[#008200,dashed]-^  Menu
+UpgradeMenu            "1" *-[#595959,plain]-> "rootPanel\n1" Panel
+UpgradeMenu             -[#595959,dashed]->  Panel                  : "«create»"
+UpgradeMenu            "1" *-[#595959,plain]-> "player\n1" Player
+UpgradeMenu            "1" *-[#595959,plain]-> "sellService\n1" SellService
+UpgradeMenu             -[#595959,dashed]->  UIComponent
+UpgradeMenu            "1" *-[#595959,plain]-> "catalog\n1" UpgradeCatalog
+UpgradeMenu            "1" *-[#595959,plain]-> "itemButtons\n*" UpgradeEffect
+UpgradeMenu             -[#595959,dashed]->  UpgradeMenu
+UpgradeMenu            "1" *-[#595959,plain]-> "upgradeService\n1" UpgradeService
+UpgradeService          -[#595959,dashed]->  Player
+UpgradeService          -[#595959,dashed]->  UpgradeEffect
+Upgradeable             -[#595959,dashed]->  UpgradeEffect
+Vector2                 -[#595959,dashed]->  Vector2                : "«create»"
+@enduml
